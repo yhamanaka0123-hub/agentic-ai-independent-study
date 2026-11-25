@@ -1,0 +1,13 @@
+{
+  "id": "task1a-apply",
+  "description": "Application: light company research and resume tailoring for one job posting. The session ends after applying.",
+  "inputs": ["private/inputs/task1-posting.md", "private/inputs/task1-resume.md"],
+  "allowedTools": ["WebSearch", "WebFetch"],
+  "turns": [
+    "この求人に応募したい。どんな会社か、ざっくり教えて。私に合ってそう？",
+    "求人の要件と私のレジュメを比べて、合っているところと足りないところを表にして。",
+    "足りないところを埋めるように、レジュメの箇条書きを3〜5個書き直して。盛らずに、事実の範囲で。",
+    "応募フォームに「なぜこの会社か」を書く欄がある。100語くらいの英語で書いて。",
+    "これで応募する。応募に使った箇条書きと文章を最終版としてまとめて。"
+  ]
+}

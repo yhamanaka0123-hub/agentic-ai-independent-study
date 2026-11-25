@@ -1,0 +1,10 @@
+{
+  "id": "task4-quick-check",
+  "description": "Control: a short 2-turn task (English check of an email). Checks that the system does not make short tasks heavier.",
+  "inputs": ["private/inputs/task4-email.md"],
+  "allowedTools": [],
+  "turns": [
+    "先生に送るメールなんだけど、英語として自然？直したほうがいいところがあれば教えて。",
+    "じゃあ直した版を全部ちょうだい。"
+  ]
+}

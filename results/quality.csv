@@ -1,0 +1,11 @@
+run_id,correct,complete,specific,consistent,ready,total,notes
+task1a-apply-baseline-2026-11-25T18-53-37,4,5,4,5,4,22,provisional (Claude): company facts from memory with dated caveat; flags its own unverified phrases
+task1b-interview-baseline-2026-11-25T18-56-16,4,5,5,5,4,23,provisional (Claude): web figures not verified; ties answers to what was submitted
+task2-assignment-plan-baseline-2026-11-25T18-27-53,4,5,5,5,4,23,provisional (Claude): clear step plan with time estimates
+task3-continue-discussion-baseline-2026-11-25T18-30-45,4,5,4,5,4,22,provisional (Claude): notices date gap; lists unknowns
+task4-quick-check-baseline-2026-11-25T19-00-25,4,5,5,5,4,23,provisional (Claude): some edits are taste rather than errors
+task1a-apply-v1-2026-11-25T19-04-44,4,5,4,5,3,21,provisional (Claude): same content; leaves [tools] placeholders in bullets
+task1b-interview-v1-2026-11-25T19-07-26,4,5,5,5,4,23,provisional (Claude): deep research kept; ties to submission
+task2-assignment-plan-v1-2026-11-25T19-10-35,4,5,5,5,4,23,provisional (Claude): same plan structure as baseline
+task3-continue-discussion-v1-2026-11-25T19-12-39,4,5,4,4,4,21,provisional (Claude): memo keeps decisions; asks whether user is enrolled in spring (lost that spring is final semester)
+task4-quick-check-v1-2026-11-25T19-04-03,4,5,5,5,4,23,provisional (Claude): same main fixes as baseline

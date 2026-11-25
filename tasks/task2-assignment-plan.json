@@ -1,0 +1,14 @@
+{
+  "id": "task2-assignment-plan",
+  "description": "Read a course assignment and decide how to approach it.",
+  "inputs": ["private/inputs/task2-assignment.md"],
+  "allowedTools": [],
+  "turns": [
+    "この課題始める必要があるんだけど、どうやってすすめればいいの？",
+    "提出物を全部リストにして。それぞれ何をすればOKか、短く。",
+    "全体の作業を小さいステップに分けて、それぞれ何分くらいかかるか見積もって。",
+    "最初のステップを、何をクリックして何を書くかまで具体的に教えて。",
+    "評価で落としやすいところはどこ？気をつけることを3つ。",
+    "最後に、今日やることと明日以降やることに分けて、1枚の計画にまとめて。"
+  ]
+}

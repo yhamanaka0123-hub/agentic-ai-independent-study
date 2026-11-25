@@ -1,0 +1,14 @@
+{
+  "id": "task1-job-prep",
+  "description": "Company research, resume tailoring, and interview prep for one job posting.",
+  "inputs": ["private/inputs/task1-posting.md", "private/inputs/task1-resume.md"],
+  "allowedTools": ["WebSearch", "WebFetch"],
+  "turns": [
+    "この求人に応募したい。まずこの会社がどんな会社か、事業・最近のニュース・競合をざっくり調べて教えて。",
+    "求人の要件と私のレジュメを比べて、合っているところと足りないところを表にして。",
+    "足りないところを埋めるように、レジュメの箇条書きを3〜5個書き直して。盛らずに、事実の範囲で。",
+    "面接で聞かれそうな質問を5つと、それぞれの答えの骨子を私の経験から作って。",
+    "逆に私から面接官に聞くといい質問を3つ。",
+    "最後に、書き直したレジュメの箇条書きと面接準備を1ページにまとめて。"
+  ]
+}

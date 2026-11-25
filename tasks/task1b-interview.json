@@ -1,0 +1,14 @@
+{
+  "id": "task1b-interview",
+  "description": "Interview prep weeks after applying, in a new session. Baseline: paste the application conversation to recall what was submitted.",
+  "inputs": ["private/inputs/task1-posting.md"],
+  "historyFrom": "task1a-apply",
+  "allowedTools": ["WebSearch", "WebFetch"],
+  "turns": [
+    "これ前に応募したときの会話。この会社から面接の連絡が来た！何を書いて応募したんだっけ？",
+    "面接に向けて、この会社をもっと深く調べて。ビジネスモデル、主な顧客、最近のニュース、競合との違い、カルチャー。",
+    "面接で聞かれそうな質問を5つと、それぞれの答えの骨子を私の経験から作って。応募のときに書いた内容と矛盾しないように。",
+    "逆に私から面接官に聞くといい質問を3つ。調べた内容をふまえて。",
+    "面接の前日に見返す用に、1ページにまとめて。"
+  ]
+}

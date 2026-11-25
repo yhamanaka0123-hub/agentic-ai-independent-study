@@ -1,0 +1,15 @@
+{
+  "id": "task3-continue-discussion",
+  "description": "Resume a long, multi-day discussion by pasting the previous conversation.",
+  "inputs": [],
+  "historyInputs": ["private/inputs/task3-history.md"],
+  "allowedTools": [],
+  "turns": [
+    "これ前の会話なんだけど、このつづきできる？今どこまで決まってて、何が残ってるか教えて。",
+    "残っていることを、優先度の高い順に並べて。",
+    "この中で今週やるべきことを3つに絞って、理由も。",
+    "1つ目について、具体的に何をすればいいか、手順にして。",
+    "前の会話で決めたことと矛盾していないか確認して。",
+    "最後に、次にこの話を再開するときのために、今の状況を短くまとめて。"
+  ]
+}

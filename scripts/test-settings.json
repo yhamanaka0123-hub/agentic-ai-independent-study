@@ -1,0 +1,5 @@
+{
+  "claudeMdExcludes": ["**/.claude/CLAUDE.md", "C:/Users/yhama/.claude/CLAUDE.md"],
+  "disableAllHooks": true,
+  "autoMemoryEnabled": false
+}

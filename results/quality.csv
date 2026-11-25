@@ -9,3 +9,8 @@ task1b-interview-v1-2026-11-25T19-07-26,4,5,5,5,4,23,provisional (Claude): deep 
 task2-assignment-plan-v1-2026-11-25T19-10-35,4,5,5,5,4,23,provisional (Claude): same plan structure as baseline
 task3-continue-discussion-v1-2026-11-25T19-12-39,4,5,4,4,4,21,provisional (Claude): memo keeps decisions; asks whether user is enrolled in spring (lost that spring is final semester)
 task4-quick-check-v1-2026-11-25T19-04-03,4,5,5,5,4,23,provisional (Claude): same main fixes as baseline
+task1a-apply-v2-2026-11-25T22-13-00,4,5,4,5,4,22,provisional (Claude): no placeholders; keeps original lines where unchanged
+task1b-interview-v2-2026-11-25T22-15-06,4,5,5,5,4,23,provisional (Claude): deep research kept; web figures not verified
+task2-assignment-plan-v2-2026-11-25T22-18-22,4,5,5,5,4,23,provisional (Claude): same plan structure as baseline
+task3-continue-discussion-v2-2026-11-25T22-20-00,4,5,4,5,4,22,provisional (Claude): memo now keeps background (class of 2027, second-year fall); no enrollment question
+task4-quick-check-v2-2026-11-25T22-12-28,4,5,5,5,4,23,provisional (Claude): same main fixes as baseline

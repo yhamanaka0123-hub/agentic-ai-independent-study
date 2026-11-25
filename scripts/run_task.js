@@ -1,15 +1,16 @@
 // Run one scripted test task through Claude Code (headless) and record exact token usage.
-// Usage: node scripts/run_task.js tasks/task2-assignment-plan.json [baseline|v1]
+// Usage: node scripts/run_task.js tasks/task2-assignment-plan.json [baseline|v1|v2]
 // - Turn 1 gets the task's input files inlined; later turns continue the same session.
 // - baseline: Claude Code as I normally use it. v1: the rules in system/v1.js.
 // - Outputs (may contain private content) go to private/runs/<run-id>/.
 // - Token numbers only are appended to results/runs.csv (safe to commit).
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { spawnSync } = require('child_process');
-const v1 = require('../system/v1');
+const systems = { v1: require('../system/v1'), v2: require('../system/v2') };
+const sys = systems[process.argv[3]];
 
 const [taskFile, condition = 'baseline'] = process.argv.slice(2);
-if (!taskFile) { console.error('usage: node scripts/run_task.js <task.json> [baseline|v1]'); process.exit(1); }
+if (!taskFile) { console.error('usage: node scripts/run_task.js <task.json> [baseline|v1|v2]'); process.exit(1); }
 const root = path.resolve(__dirname, '..');
 const task = JSON.parse(fs.readFileSync(path.resolve(root, taskFile), 'utf8'));
 
@@ -19,8 +20,10 @@ if (missing.length) { console.error('missing input files:\n  ' + missing.join('\
 const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
 const runId = `${task.id}-${condition}-${stamp}`;
 const runDir = path.join(root, 'private', 'runs', runId);
-const workDir = path.join(runDir, 'work'); // empty dir so Claude Code has no unrelated files to read
+// Empty work dir outside this git repo, so runs see no project files, git status, or project memory.
+const workDir = path.join(require('os').tmpdir(), 'token-study-runs', runId);
 fs.mkdirSync(workDir, { recursive: true });
+fs.mkdirSync(runDir, { recursive: true });
 
 const csv = path.join(root, 'results', 'runs.csv');
 fs.mkdirSync(path.dirname(csv), { recursive: true });
@@ -29,7 +32,9 @@ const totals = { input: 0, cache_write: 0, cache_read: 0, output: 0, cost: 0 };
 
 function callClaude(args, input, turnLabel, turnText) {
   const t0 = Date.now();
-  const r = spawnSync('claude', ['-p', '--output-format', 'json', ...args], { cwd: workDir, input, encoding: 'utf8', shell: true, maxBuffer: 64 * 1024 * 1024 });
+  // test-settings.json keeps runs comparable: no global CLAUDE.md, no hooks (added to daily use on 2026-11-25).
+  const isolate = ['--settings', JSON.stringify(path.join(__dirname, 'test-settings.json').replace(/\\/g, '/'))];
+  const r = spawnSync('claude', ['-p', '--output-format', 'json', ...isolate, ...args], { cwd: workDir, input, encoding: 'utf8', shell: true, maxBuffer: 64 * 1024 * 1024 });
   const secs = ((Date.now() - t0) / 1000).toFixed(0);
   let j; try { j = JSON.parse(r.stdout); } catch { console.error(`turn ${turnLabel} failed:\n${r.stderr || r.stdout}`); process.exit(1); }
   if (j.is_error) { console.error(`turn ${turnLabel} failed: ${j.result}`); process.exit(1); }
@@ -57,8 +62,8 @@ if (task.historyFrom) {
 }
 
 // v1 rule 3: compress long history into a handoff memo once, with a light model (counted as turn 0).
-if (condition === 'v1' && history && v1.estimateTokens(history) > v1.COMPRESS_THRESHOLD) {
-  history = callClaude(['--model', v1.MEMO_MODEL, ...v1.toolArgs([])], `${v1.MEMO_PROMPT}\n\n<conversation>\n${history}\n</conversation>`, 0, '(handoff memo of the previous conversation)');
+if (sys && history && sys.estimateTokens(history) > sys.COMPRESS_THRESHOLD) {
+  history = callClaude(['--model', sys.MEMO_MODEL, ...sys.toolArgs([])], `${sys.MEMO_PROMPT}\n\n<conversation>\n${history}\n</conversation>`, 0, '(handoff memo of the previous conversation)');
 }
 
 let inputsText = (task.inputs || []).map(f =>
@@ -69,7 +74,7 @@ const sessionId = crypto.randomUUID();
 task.turns.forEach((turnText, i) => {
   const prompt = i === 0 && inputsText ? `${inputsText}\n\n${turnText}` : turnText;
   const args = [];
-  if (condition === 'v1') args.push(...v1.toolArgs(v1.routeTools(turnText)));
+  if (sys) args.push(...sys.toolArgs(sys.routeTools(turnText)));
   else if ((task.allowedTools || []).length) args.push('--allowedTools', task.allowedTools.join(','));
   args.push(...(i === 0 ? ['--session-id', sessionId] : ['--resume', sessionId]));
   callClaude(args, prompt, i + 1, turnText);

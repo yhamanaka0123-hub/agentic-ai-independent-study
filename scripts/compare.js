@@ -1,19 +1,37 @@
-// Compare the latest baseline and v1 run of each task: tokens, API-equivalent cost, quality.
-// Usage: node scripts/compare.js
+// Compare conditions per task: mean tokens over all runs (n shown), API-equivalent cost, mean quality.
+// Usage: node scripts/compare.js [baseline] [v1] [v2]   (default: baseline v1 v2)
 const fs = require('fs'), path = require('path');
 const root = path.resolve(__dirname, '..');
+const conds = process.argv.slice(2).length ? process.argv.slice(2) : ['baseline', 'v1', 'v2'];
 const rows = fs.readFileSync(path.join(root, 'results/runs.csv'), 'utf8').trim().split('\n').slice(1).map(l => l.split(','));
-const q = Object.fromEntries(fs.readFileSync(path.join(root, 'results/quality.csv'), 'utf8').trim().split('\n').slice(1).map(l => { const c = l.split(','); return [c[0], +c[6]]; }));
+const quality = Object.fromEntries(fs.readFileSync(path.join(root, 'results/quality.csv'), 'utf8').trim().split('\n').slice(1)
+  .map(l => { const c = l.split(','); return [c[0], +c[6]]; }));
+
 const runs = {};
-for (const r of rows) { const [id, task, cond] = r; if (task.startsWith('pilot')) continue; runs[id] = runs[id] || { task, cond, t: 0, usd: 0 }; runs[id].t += +r[9]; runs[id].usd += +r[10]; }
-const latest = {};
-for (const [id, r] of Object.entries(runs)) { const k = r.task + '|' + r.cond; if (!latest[k] || id > latest[k].id) latest[k] = { id, ...r }; }
-const tasks = [...new Set(Object.values(latest).map(r => r.task))].sort();
-let tb = 0, tv = 0, ub = 0, uv = 0;
-console.log('| Task | Baseline tokens | v1 tokens | Change | Cost change | Quality (base → v1) |\n|---|---|---|---|---|---|');
-for (const t of tasks) {
-  const b = latest[t + '|baseline'], v = latest[t + '|v1']; if (!b || !v) continue;
-  tb += b.t; tv += v.t; ub += b.usd; uv += v.usd;
-  console.log(`| ${t} | ${b.t.toLocaleString()} | ${v.t.toLocaleString()} | ${Math.round(100 * (v.t / b.t - 1))}% | ${Math.round(100 * (v.usd / b.usd - 1))}% | ${q[b.id] ?? '-'} → ${q[v.id] ?? '-'} |`);
+for (const r of rows) {
+  const [id, task, cond] = r;
+  if (task.startsWith('pilot')) continue;
+  runs[id] = runs[id] || { task, cond, t: 0, usd: 0 };
+  runs[id].t += +r[9]; runs[id].usd += +r[10];
 }
-console.log(`| **Total** | ${tb.toLocaleString()} | ${tv.toLocaleString()} | ${Math.round(100 * (tv / tb - 1))}% | ${Math.round(100 * (uv / ub - 1))}% | |`);
+const groups = {};
+for (const [id, r] of Object.entries(runs)) (groups[r.task + '|' + r.cond] = groups[r.task + '|' + r.cond] || []).push({ id, ...r });
+const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
+const stat = g => g && { n: g.length, t: mean(g.map(x => x.t)), usd: mean(g.map(x => x.usd)), min: Math.min(...g.map(x => x.t)), max: Math.max(...g.map(x => x.t)),
+  q: (qs => qs.length ? mean(qs).toFixed(0) : '-')(g.map(x => quality[x.id]).filter(x => x !== undefined)) };
+const k = n => Math.round(n / 1000).toLocaleString() + 'k';
+
+const tasks = [...new Set(Object.values(runs).map(r => r.task))].sort();
+console.log(`| Task | ${conds.map(c => `${c} tokens (n)`).join(' | ')} | ${conds.slice(1).map(c => `${c} change`).join(' | ')} | Quality (${conds.join(' / ')}) |`);
+console.log('|' + '---|'.repeat(1 + conds.length * 2));
+const tot = Object.fromEntries(conds.map(c => [c, { t: 0, usd: 0 }]));
+for (const t of tasks) {
+  const s = conds.map(c => stat(groups[t + '|' + c]));
+  if (s.some(x => !x)) continue;
+  conds.forEach((c, i) => { tot[c].t += s[i].t; tot[c].usd += s[i].usd; });
+  const cells = s.map(x => x.n > 1 ? `${k(x.t)} (${x.n}; ${k(x.min)}–${k(x.max)})` : `${k(x.t)} (1)`);
+  const ch = s.slice(1).map(x => `${Math.round(100 * (x.t / s[0].t - 1))}%`);
+  console.log(`| ${t} | ${cells.join(' | ')} | ${ch.join(' | ')} | ${s.map(x => x.q).join(' / ')} |`);
+}
+const b = tot[conds[0]];
+console.log(`| **Total** | ${conds.map(c => k(tot[c].t)).join(' | ')} | ${conds.slice(1).map(c => `${Math.round(100 * (tot[c].t / b.t - 1))}% (cost ${Math.round(100 * (tot[c].usd / b.usd - 1))}%)`).join(' | ')} | |`);

@@ -4,7 +4,7 @@ Applied Agentic AI Independent Study (Haas MBA, Fall B 2026, 1 unit). **Draft �
 
 I use Claude chat and Claude Code heavily every day. This project measures where my tokens actually go, builds a small task-agnostic layer around Claude Code that removes the waste, and checks on a fixed test set that output quality holds.
 
-**Result so far:** across 5 test tasks, v2 cut tokens by **86%** (3.22M → 0.47M; API-equivalent cost -64%), but quality dropped on two tasks. v3 and v4 fixed those drops; v4 keeps tokens at **-84%** (0.52M). v5 sends simple turns to a cheaper model and cut cost a further 14% (one run per task). Quality scores (reviewed by me): the other 4 tasks drop 1–2 points, and task 3 drops most (19 vs 22) because the cheaper model mixed up a decision in the final summary. So I did not adopt v5; daily use stays on v4.
+**Result so far:** across 5 test tasks, v2 cut tokens by **86%** (3.22M → 0.47M; API-equivalent cost -64%), but quality dropped on two tasks. v3 and v4 fixed those drops; v4 keeps tokens at **-84%** (0.52M). v5 sends simple turns to a cheaper model and cut cost a further 14% (one run per task). Quality scores (reviewed by me): the other 4 tasks drop 1–2 points but still "keep quality" under my rule (total no more than 2 below baseline, no item down by more than 1; see `tasks/rubric.md`), while task 3 fails it (19 vs 22) because the cheaper model mixed up a decision in the final summary. So I did not adopt v5; daily use stays on v4.
 
 ## Starting point
 - **Chat (1,552 conversations, estimated):** about 98% of tokens are Claude re-reading earlier conversation. Conversations with 51+ turns are 8% of conversations but 90% of tokens.

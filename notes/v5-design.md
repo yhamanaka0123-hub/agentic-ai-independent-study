@@ -1,6 +1,6 @@
 # v5 design: route tasks to models by task type (2026-12-10)
 
-Status: built and run once (2026-12-10). Tokens and cost are measured. Quality is reviewed by Yuka: tasks 1a, 1b, 2 and 4 score 21, 21, 22 and 21 (baselines 22, 23, 23, 23); task 3 drops to 19 (baseline 22) because the Haiku-written final memo moved a fall decision to spring.
+Status: built and run once (2026-12-10). Tokens and cost are measured. Quality is reviewed by Yuka: tasks 1a, 1b, 2 and 4 score 21, 21, 22 and 21 (baselines 22, 23, 23, 23), all within the "keeps quality" rule in `tasks/rubric.md` (1b and 4 are at the limit of -2); task 3 fails it: it drops to 19 (baseline 22) because the Haiku-written final memo moved a fall decision to spring.
 
 What was built: one regex rule (`routeModel` in `system/v5.js`) on top of v4. It sends fixed-procedure turns (summarize, list, table, format) to Haiku and keeps compare, rewrite and judgment turns on the default model. There is no multi-agent orchestrator. 
 

@@ -14,3 +14,5 @@ task1b-interview-v2-2026-11-25T22-15-06,4,4,5,5,4,22,Yuka: drops prep list / hir
 task2-assignment-plan-v2-2026-11-25T22-18-22,4,5,5,5,4,23,Yuka: no real difference from baseline (agrees with Claude provisional)
 task3-continue-discussion-v2-2026-11-25T22-20-00,3,5,4,4,3,19,Yuka: memo turned suggestions into facts (Hoyt as next step; PM prototype "in progress"); not invented but drifts from history
 task4-quick-check-v2-2026-11-25T22-12-28,4,5,5,5,4,23,Yuka: no real difference from baseline (agrees with Claude provisional)
+task1a-apply-v4-2026-12-10T01-50-31,4,5,4,5,4,22,"provisional (Claude): same as baseline; bullets stay factual and flag reworded parts; essay line ""usually ended at the recommendation"" flagged for Yuka to check"
+task3-continue-discussion-v4-2026-12-10T01-50-31,4,5,4,4,4,21,"provisional (Claude): turn 4 called skipping spring PM a decision, but turn 5 caught it; final memo keeps decisions apart from suggestions (Malec marked as Claude's idea); fixes v2's drift"

@@ -1,16 +1,16 @@
 // Run one scripted test task through Claude Code (headless) and record exact token usage.
-// Usage: node scripts/run_task.js tasks/task2-assignment-plan.json [baseline|v1|v2|v3|v4]
+// Usage: node scripts/run_task.js tasks/task2-assignment-plan.json [baseline|v1|v2|v3|v4|v5]
 // - Turn 1 gets the task's input files inlined; later turns continue the same session.
 // - baseline: Claude Code as I normally use it. v1: the rules in system/v1.js.
 // - Outputs (may contain private content) go to private/runs/<run-id>/.
 // - Token numbers only are appended to results/runs.csv (safe to commit).
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { spawnSync } = require('child_process');
-const systems = { v1: require('../system/v1'), v2: require('../system/v2'), v3: require('../system/v3'), v4: require('../system/v4') };
+const systems = { v1: require('../system/v1'), v2: require('../system/v2'), v3: require('../system/v3'), v4: require('../system/v4'), v5: require('../system/v5') };
 const sys = systems[process.argv[3]];
 
 const [taskFile, condition = 'baseline'] = process.argv.slice(2);
-if (!taskFile) { console.error('usage: node scripts/run_task.js <task.json> [baseline|v1|v2|v3|v4]'); process.exit(1); }
+if (!taskFile) { console.error('usage: node scripts/run_task.js <task.json> [baseline|v1|v2|v3|v4|v5]'); process.exit(1); }
 const root = path.resolve(__dirname, '..');
 const task = JSON.parse(fs.readFileSync(path.resolve(root, taskFile), 'utf8'));
 
@@ -30,7 +30,7 @@ fs.mkdirSync(path.dirname(csv), { recursive: true });
 if (!fs.existsSync(csv)) fs.writeFileSync(csv, 'run_id,task,condition,turn,model_calls,input,cache_write,cache_read,output,total,cost_usd,seconds\n');
 const totals = { input: 0, cache_write: 0, cache_read: 0, output: 0, cost: 0 };
 
-function callClaude(args, input, turnLabel, turnText) {
+function callClaude(args, input, turnLabel, turnText, model) {
   const t0 = Date.now();
   // test-settings.json keeps runs comparable: no global CLAUDE.md, no hooks (added to daily use on 2026-11-25).
   const isolate = ['--settings', JSON.stringify(path.join(__dirname, 'test-settings.json').replace(/\\/g, '/'))];
@@ -42,9 +42,9 @@ function callClaude(args, input, turnLabel, turnText) {
   const row = { input: u.input_tokens || 0, cache_write: u.cache_creation_input_tokens || 0, cache_read: u.cache_read_input_tokens || 0, output: u.output_tokens || 0 };
   const total = row.input + row.cache_write + row.cache_read + row.output;
   Object.keys(row).forEach(k => totals[k] += row[k]); totals.cost += j.total_cost_usd || 0;
-  fs.writeFileSync(path.join(runDir, `turn${turnLabel}.md`), `## Prompt\n\n${turnText}\n\n## Response\n\n${j.result || ''}\n`);
+  fs.writeFileSync(path.join(runDir, `turn${turnLabel}.md`), `${model ? `## Model\n\n${model}\n\n` : ''}## Prompt\n\n${turnText}\n\n## Response\n\n${j.result || ''}\n`);
   fs.appendFileSync(csv, [runId, task.id, condition, turnLabel, j.num_turns || '', row.input, row.cache_write, row.cache_read, row.output, total, (j.total_cost_usd || 0).toFixed(4), secs].join(',') + '\n');
-  console.log(`turn ${turnLabel}: ${total.toLocaleString()} tokens (${secs}s)`);
+  console.log(`turn ${turnLabel}: ${total.toLocaleString()} tokens (${secs}s)${model ? ` [${model}]` : ''}`);
   return j.result || '';
 }
 
@@ -57,7 +57,7 @@ if (task.historyFrom) {
   const turns = fs.readdirSync(path.join(runsDir, prev)).filter(f => /^turn[1-9]\d*\.md$/.test(f))
     .sort((a, b) => parseInt(a.slice(4)) - parseInt(b.slice(4)));
   history += turns.map(f => fs.readFileSync(path.join(runsDir, prev, f), 'utf8')
-    .replace('## Prompt', '**わたし:**').replace('## Response', '**Claude:**')).join('\n\n---\n\n');
+    .replace(/^## Model\n\n.*\n\n/, '').replace('## Prompt', '**わたし:**').replace('## Response', '**Claude:**')).join('\n\n---\n\n');
   console.log(`history from ${prev}`);
 }
 
@@ -76,8 +76,11 @@ task.turns.forEach((turnText, i) => {
   const args = [];
   if (sys) args.push(...sys.toolArgs(sys.routeTools(turnText)));
   else if ((task.allowedTools || []).length) args.push('--allowedTools', task.allowedTools.join(','));
+  // v5 rule 4: fixed-procedure turns go to a light model (other systems keep the default model).
+  const model = sys && sys.routeModel ? sys.routeModel(turnText) : null;
+  if (model) args.push('--model', model);
   args.push(...(i === 0 ? ['--session-id', sessionId] : ['--resume', sessionId]));
-  callClaude(args, prompt, i + 1, turnText);
+  callClaude(args, prompt, i + 1, turnText, model);
 });
 
 // Remove the Claude Code log folder this run created (numbers are already in results/runs.csv).

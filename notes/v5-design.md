@@ -1,0 +1,35 @@
+# v5 design: route tasks to models by task type (2026-12-10)
+
+Status: design only. Nothing here is built or measured yet.
+
+## Where the idea came from
+On 11/25 the question was whether the tasks had to be fixed in advance, or whether an orchestrator could route any task and cut tokens. The answer then: the system can work for any task, but measuring the effect needs fixed tasks, so the test tasks are a yardstick, not the scope. The orchestrator idea had three parts:
+
+1. Route by task: simple work to a light model (Haiku), hard work to a strong model.
+2. When a chat gets long, write a handoff memo and move to a new chat.
+3. Give each task only the notes and files it needs.
+
+Parts 2 and 3 went into v1–v4 (long-chat handoff and memo, the chat-switch extension, the tool router `WEB_PATTERN`, and `MEMO_MODEL = 'haiku'` for memos). Part 1, routing the main work between models, was never built. v5 adds it.
+
+## What v5 changes
+- **Fixed-procedure work → Haiku.** Summarizing long history, searching files or records, reformatting, writing rows into a table.
+- **Thinking work → the strong model (current default).** Design, rewriting prose, answers that need judgment.
+- **How to decide:** start with a simple rule, in the same style as `WEB_PATTERN` in `system/v4.js` (find / summarize / format → Haiku). Build a separate orchestrator only if the rule turns out to be too weak.
+- **Where it runs:**
+  - Test harness: `system/v5.js`, extending v4 with a model choice per task.
+  - Daily use in Claude Code: a rule in `daily-use/CLAUDE.md` to hand fixed-procedure work to a subagent with `model: haiku`.
+  - claude.ai: the chat-switch extension cannot change the model by itself; at most it can suggest using Haiku for that kind of request.
+
+## How to measure
+- Run the same tasks as before (`tasks/task1a`, `task1b`, `task2`, `task3`, `task4`) with v4 and v5.
+- Compare tokens, cost, and quality (`tasks/rubric.md`, max 25).
+- If a task's quality drops under Haiku, send that task type back to the strong model and note it.
+
+## Risks to check
+- A subagent starts fresh and re-reads its context each time, so for short tasks routing may add tokens instead of saving them (a guess; the measurement will show it).
+- Cost matters as well as tokens: Haiku tokens are cheaper, so total cost may fall even where tokens do not.
+- The routing rule may misclassify a request; log which model each task went to.
+
+## Open questions
+- Which of the five tasks contain enough fixed-procedure work for routing to matter.
+- Whether to route a whole task to one model, or split one task into a Haiku part and a strong-model part.

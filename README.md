@@ -4,7 +4,7 @@ Applied Agentic AI Independent Study (Haas MBA, Fall B 2026, 1 unit). **Draft �
 
 I use Claude chat and Claude Code heavily every day. This project measures where my tokens actually go, builds a small task-agnostic layer around Claude Code that removes the waste, and checks on a fixed test set that output quality holds.
 
-**Result so far:** across 5 test tasks, v2 cut tokens by **86%** (3.22M → 0.47M; API-equivalent cost -64%), but quality dropped on two tasks. v3 and v4 fixed those drops; v4 keeps tokens at **-84%** (0.52M). v5 sends simple turns to a cheaper model and cut cost a further 14% (one run per task; quality not scored yet).
+**Result so far:** across 5 test tasks, v2 cut tokens by **86%** (3.22M → 0.47M; API-equivalent cost -64%), but quality dropped on two tasks. v3 and v4 fixed those drops; v4 keeps tokens at **-84%** (0.52M). v5 sends simple turns to a cheaper model and cut cost a further 14% (one run per task). Provisional quality scores: 4 of 5 tasks keep quality, but task 3 drops (19 vs 22) because the cheaper model mixed up a decision in the final summary.
 
 ## Starting point
 - **Chat (1,552 conversations, estimated):** about 98% of tokens are Claude re-reading earlier conversation. Conversations with 51+ turns are 8% of conversations but 90% of tokens.
@@ -56,7 +56,7 @@ API-equivalent cost fell 64% (less than tokens, because removed tokens were most
 ## Limitations
 - Chat numbers are estimates from an export; system prompts and file contents are missing.
 - Mostly one run per task and condition, and runs vary a lot (task 2 baseline: 338k vs 662k).
-- Some quality scores are provisional (scored by Claude); `results/quality.csv` marks which ones I reviewed. v5 quality is not scored yet.
+- Some quality scores are provisional (scored by Claude); `results/quality.csv` marks which ones I reviewed. All v5 scores are provisional.
 - Compression can drop context (v1 lost that spring 2027 is my final semester; v2's memo prompt fixed this case).
 - Test isolation matters: global rules and project memory leaked into early test runs (one invented a resume bullet). Those runs were discarded and re-run isolated.
 - Daily-use rules can't route tools per request the way the test runner does, so real savings should be smaller than the test-set number.

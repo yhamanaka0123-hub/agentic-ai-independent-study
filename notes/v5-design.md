@@ -1,6 +1,8 @@
 # v5 design: route tasks to models by task type (2026-12-10)
 
-Status: design only. Nothing here is built or measured yet.
+Status: built and run once (2026-12-10). Tokens and cost are measured; quality is not scored yet.
+
+What was built: one regex rule (`routeModel` in `system/v5.js`) on top of v4. It sends fixed-procedure turns (summarize, list, table, format) to Haiku and keeps compare, rewrite and judgment turns on the default model. There is no multi-agent orchestrator. Whether the rule is good enough depends on the quality scores, which are not done yet.
 
 ## Where the idea came from
 On 11/25 the question was whether the tasks had to be fixed in advance, or whether an orchestrator could route any task and cut tokens. The answer then: the system can work for any task, but measuring the effect needs fixed tasks, so the test tasks are a yardstick, not the scope. The orchestrator idea had three parts:
@@ -33,3 +35,16 @@ Parts 2 and 3 went into v1–v4 (long-chat handoff and memo, the chat-switch ext
 ## Open questions
 - Which of the five tasks contain enough fixed-procedure work for routing to matter.
 - Whether to route a whole task to one model, or split one task into a Haiku part and a strong-model part.
+
+## First results (1 run per task, 2026-12-10)
+
+| Task | Turns sent to Haiku | v4 cost | v5 cost | Change |
+|---|---|---|---|---|
+| task1a-apply | 5 | $1.56 | $1.50 | -4% |
+| task1b-interview | 5 | $3.10 | $2.70 | -13% |
+| task2-assignment-plan | 2, 6 | $0.86 | $0.47 | -45% |
+| task3-continue-discussion | 6 | $0.97 | $0.89 | -8% |
+| task4-quick-check | 2 | $0.11 | $0.11 | 0% |
+| **Total** | | **$6.60** | **$5.67** | **-14%** |
+
+Total tokens barely moved (520k -> 518k): routing saves money, not tokens. One run per task, so small differences are noise. Next: score v5 quality, mainly the Haiku turns.

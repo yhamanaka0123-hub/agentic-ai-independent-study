@@ -1,10 +1,10 @@
 # Cutting My Own Claude Token Usage
 
-Applied Agentic AI Independent Study (Haas MBA, Fall B 2026, 1 unit). **Draft — midpoint version.**
+Applied Agentic AI Independent Study (Haas MBA, Fall B 2026, 1 unit). **Draft — updated 2026-12-10; final version due by 2026-12-16.**
 
 I use Claude chat and Claude Code heavily every day. This project measures where my tokens actually go, builds a small task-agnostic layer around Claude Code that removes the waste, and checks on a fixed test set that output quality holds.
 
-**Result so far:** across 5 test tasks, v2 cut tokens per task by **86%** (3.22M → 0.47M; API-equivalent cost -64%) with quality equal to baseline on provisional rubric scores.
+**Result so far:** across 5 test tasks, v2 cut tokens by **86%** (3.22M → 0.47M; API-equivalent cost -64%), but quality dropped on two tasks. v3 and v4 fixed those drops; v4 keeps tokens at **-84%** (0.52M). v5 sends simple turns to a cheaper model and cut cost a further 14% (one run per task; quality not scored yet).
 
 ## Starting point
 - **Chat (1,552 conversations, estimated):** about 98% of tokens are Claude re-reading earlier conversation. Conversations with 51+ turns are 8% of conversations but 90% of tokens.
@@ -27,23 +27,36 @@ Details: [notes/baseline-findings.md](notes/baseline-findings.md).
 
 `system/v2.js` fixes the two quality drops v1 showed: the memo keeps background facts (year, deadlines), and rewrites never leave placeholders.
 
+`system/v3.js` and `system/v4.js` fix what grading v2 and v3 found: shortening must keep guesses marked as guesses, things to check before sending, and next steps (listed together at the end); the memo keeps decisions apart from suggestions and keeps people and roles exactly as stated; research searches as much as the answer needs.
+
+`system/v5.js` adds one rule on top of v4: turns that follow a fixed procedure (summarize, list, table, format) go to Haiku, while compare, rewrite and judgment turns stay on the default model. It is a single regex rule, not a multi-agent orchestrator ([notes/v5-design.md](notes/v5-design.md)).
+
 **Daily use:** the same rules are in `~/.claude/CLAUDE.md` for all my Claude Code sessions, plus a hook that suggests a handoff and a fresh session once a session's context passes ~120k tokens. Chat gets a personal-preferences text ([notes/chat-preferences.md](notes/chat-preferences.md)). Real usage is tracked weekly with `scripts/cc_usage.js` ([notes/daily-use-plan.md](notes/daily-use-plan.md)).
 
+- In chat, replies got lighter after the Nov 25 change (~69k → ~53k estimated tokens per reply), but the share of replies past turn 51 barely moved (38% → 36%), because I keep continuing the same chat.
+- `chat-switch-ext/` is a small Chrome extension for myself that offers a new chat after 20 turns and carries the context over (confirmed working Dec 9).
+- In Claude Code, a PreCompact hook (`daily-use/precompact-keep.js`) tells the summary what it must keep.
+- Job-fit questions take the most back-and-forth (median 12 turns), so my best answer format is a reusable skill (`daily-use/skills/job-fit/`).
+- The files I install into `~/.claude` are kept in `daily-use/`.
+
 ## Evidence
-| Task | Baseline | v1 | v2 | v2 change | Quality (/25, base / v1 / v2) |
+| Task | Baseline | v2 | v4 | v4 change | Quality (/25, base / v2 / v4) |
 |---|---|---|---|---|---|
-| 1a Apply to a job (light research, tailor resume) | 617k | 99k | 70k | -89% | 22 / 21 / 22 |
-| 1b Interview prep weeks later (paste 1a, deep research) | 1,070k | 231k | 202k | -81% | 23 / 23 / 23 |
-| 2 Plan a course assignment | 500k (2 runs: 338k–662k) | 60k | 56k | -89% | 23 / 23 / 23 |
-| 3 Resume a long multi-day discussion | 951k | 126k | 128k | -87% | 22 / 21 / 22 |
-| 4 Control: quick 2-turn English check | 82k (2 runs) | 12k | 10k | -88% | 23 / 23 / 23 |
+| 1a Apply to a job (light research, tailor resume) | 617k | 70k | 88k | -86% | 22 / 19 / 22 |
+| 1b Interview prep weeks later (paste 1a, deep research) | 1,070k | 202k | 223k | -79% | 23 / 22 / – |
+| 2 Plan a course assignment | 500k (2 runs: 338k–662k) | 56k | 63k | -87% | 23 / 23 / – |
+| 3 Resume a long multi-day discussion | 951k | 128k | 135k | -86% | 22 / 19 / 21 |
+| 4 Control: quick 2-turn English check | 82k (2 runs) | 10k | 11k | -86% | 23 / 23 / – |
+| **Total** | 3,221k | 466k | 520k | -84% | |
+
+v4 was scored only on the two tasks where v2 dropped. v1 and v3 numbers are in `results/`. v5 vs v4: tokens about the same (520k → 518k), cost $6.60 → $5.67 (-14%), see [notes/v5-design.md](notes/v5-design.md).
 
 API-equivalent cost fell 64% (less than tokens, because removed tokens were mostly cheap cache reads). Per-turn data: `results/runs.csv`; scores: `results/quality.csv`; write-ups: [notes/v1-results.md](notes/v1-results.md), [notes/v2-results.md](notes/v2-results.md).
 
 ## Limitations
 - Chat numbers are estimates from an export; system prompts and file contents are missing.
 - Mostly one run per task and condition, and runs vary a lot (task 2 baseline: 338k vs 662k).
-- Quality scores are provisional (scored by Claude) until I review them.
+- Some quality scores are provisional (scored by Claude); `results/quality.csv` marks which ones I reviewed. v5 quality is not scored yet.
 - Compression can drop context (v1 lost that spring 2027 is my final semester; v2's memo prompt fixed this case).
 - Test isolation matters: global rules and project memory leaked into early test runs (one invented a resume bullet). Those runs were discarded and re-run isolated.
 - Daily-use rules can't route tools per request the way the test runner does, so real savings should be smaller than the test-set number.
@@ -54,7 +67,7 @@ API-equivalent cost fell 64% (less than tokens, because removed tokens were most
 Requires Node.js and Claude Code logged in with a subscription.
 ```bash
 node scripts/run_task.js tasks/task2-assignment-plan.json baseline
-node scripts/run_task.js tasks/task2-assignment-plan.json v1
+node scripts/run_task.js tasks/task2-assignment-plan.json v4   # or v1, v2, v3, v5
 node scripts/compare.js
 ```
 Task inputs live in `private/` (personal data, not in the repository). `scripts/chat_estimate.js` estimates tokens from a claude.ai export.

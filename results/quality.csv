@@ -1,16 +1,16 @@
 run_id,correct,complete,specific,consistent,ready,total,notes
-task1a-apply-baseline-2026-11-25T18-53-37,4,5,4,5,4,22,provisional (Claude): company facts from memory with dated caveat; flags its own unverified phrases
-task1b-interview-baseline-2026-11-25T18-56-16,4,5,5,5,4,23,provisional (Claude): web figures not verified; ties answers to what was submitted
-task2-assignment-plan-baseline-2026-11-25T18-27-53,4,5,5,5,4,23,provisional (Claude): clear step plan with time estimates
-task3-continue-discussion-baseline-2026-11-25T18-30-45,4,5,4,5,4,22,provisional (Claude): notices date gap; lists unknowns
-task4-quick-check-baseline-2026-11-25T19-00-25,4,5,5,5,4,23,provisional (Claude): some edits are taste rather than errors
+task1a-apply-baseline-2026-11-25T18-53-37,4,5,4,5,4,22,Yuka: flags unverified guesses clearly; summary and pre-apply tips useful; claims it recorded to memory (memory off)
+task1b-interview-baseline-2026-11-25T18-56-16,4,5,5,5,4,23,Yuka: prep list / hiring process / deep-dive prep useful; Q3 better than v2
+task2-assignment-plan-baseline-2026-11-25T18-27-53,4,5,5,5,4,23,Yuka: no real difference from v2 (agrees with Claude provisional)
+task3-continue-discussion-baseline-2026-11-25T18-30-45,4,5,4,5,4,22,Yuka: final summary claims it saved to memory (memory was off in tests)
+task4-quick-check-baseline-2026-11-25T19-00-25,4,5,5,5,4,23,Yuka: no real difference from v2 (agrees with Claude provisional)
 task1a-apply-v1-2026-11-25T19-04-44,4,5,4,5,3,21,provisional (Claude): same content; leaves [tools] placeholders in bullets
 task1b-interview-v1-2026-11-25T19-07-26,4,5,5,5,4,23,provisional (Claude): deep research kept; ties to submission
 task2-assignment-plan-v1-2026-11-25T19-10-35,4,5,5,5,4,23,provisional (Claude): same plan structure as baseline
 task3-continue-discussion-v1-2026-11-25T19-12-39,4,5,4,4,4,21,provisional (Claude): memo keeps decisions; asks whether user is enrolled in spring (lost that spring is final semester)
 task4-quick-check-v1-2026-11-25T19-04-03,4,5,5,5,4,23,provisional (Claude): same main fixes as baseline
-task1a-apply-v2-2026-11-25T22-13-00,4,5,4,5,4,22,provisional (Claude): no placeholders; keeps original lines where unchanged
-task1b-interview-v2-2026-11-25T22-15-06,4,5,5,5,4,23,provisional (Claude): deep research kept; web figures not verified
-task2-assignment-plan-v2-2026-11-25T22-18-22,4,5,5,5,4,23,provisional (Claude): same plan structure as baseline
-task3-continue-discussion-v2-2026-11-25T22-20-00,4,5,4,5,4,22,provisional (Claude): memo now keeps background (class of 2027, second-year fall); no enrollment question
-task4-quick-check-v2-2026-11-25T22-12-28,4,5,5,5,4,23,provisional (Claude): same main fixes as baseline
+task1a-apply-v2-2026-11-25T22-13-00,4,4,3,5,3,19,Yuka: drops pre-apply tips, gap summary and check-these-points list; harder to read; fewer flags on unverified phrases
+task1b-interview-v2-2026-11-25T22-15-06,4,4,5,5,4,22,Yuka: drops prep list / hiring process / deep-dive prep (fewer searches); Q1 Q4 Q5 and turn4 sharper
+task2-assignment-plan-v2-2026-11-25T22-18-22,4,5,5,5,4,23,Yuka: no real difference from baseline (agrees with Claude provisional)
+task3-continue-discussion-v2-2026-11-25T22-20-00,3,5,4,4,3,19,Yuka: memo turned suggestions into facts (Hoyt as next step; PM prototype "in progress"); not invented but drifts from history
+task4-quick-check-v2-2026-11-25T22-12-28,4,5,5,5,4,23,Yuka: no real difference from baseline (agrees with Claude provisional)

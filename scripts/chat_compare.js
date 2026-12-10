@@ -1,8 +1,11 @@
-// Before/after comparison of chat usage around a cutoff date. Aggregates only; never prints titles or text.
+// Before/after comparison of chat usage around one or more cutoff dates (e.g. 2026-11-25 2026-12-09). Aggregates only; never prints titles or text.
 // Each assistant reply is assigned to a period by its own timestamp, so a chat started before the cutoff
 // and continued after counts on both sides. Token estimate matches scripts/chat_estimate.js.
 const fs = require('fs');
-const [file, cutoff = '2026-11-25'] = process.argv.slice(2);
+const [file, ...cuts] = process.argv.slice(2);
+if (!cuts.length) cuts.push('2026-11-25');
+cuts.sort();
+const cutoff = cuts[0];
 const CAP = 200000;
 const convs = JSON.parse(fs.readFileSync(file, 'utf8'));
 const est = s => { if (!s) return 0; let a = 0, o = 0; for (const ch of s) (ch.charCodeAt(0) < 128 ? a++ : o++); return Math.round(a / 4 + o); };
@@ -17,7 +20,7 @@ const periods = [
   ['all before', '0000', addDays(cutoff, -1)],
   [`${afterDays}d before`, addDays(cutoff, -afterDays), addDays(cutoff, -1)],
   ['30d before', addDays(cutoff, -30), addDays(cutoff, -1)],
-  ['after', cutoff, last],
+  ...cuts.map((c, i) => [cuts.length > 1 ? `from ${c}` : 'after', c, i + 1 < cuts.length ? addDays(cuts[i + 1], -1) : last]),
 ];
 const replies = [], starts = [];
 for (const c of convs) {

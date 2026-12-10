@@ -6,7 +6,7 @@ Subject: Re: Independent Study (MBA 293)
 
 Hi Alex,
 
-Here is my midpoint update. In short: in my tests, tokens fell 86–90% while quality stayed at my bar. In everyday chat, each reply got lighter, but long conversations did not shrink, and I am testing a fix for that now.
+Here is my midpoint update. In short: in my tests, tokens fell 86–90% while quality passed the same check. In everyday chat, each reply got lighter, but long conversations did not shrink, and I am testing a fix for that now.
 
 ### 1. Baseline
 
@@ -31,7 +31,7 @@ With the second version, tokens fell 86% across all five tasks (3.22M to 0.47M) 
 | Job application | 22 → 19 → 22 | −86% |
 | Handoff memo | 22 → 19 → 21 | −90% |
 
-Claude scored the latest version provisionally and I checked the scores. Both tasks now meet my quality bar.
+Claude scored the latest version provisionally and I checked the scores. Both tasks now pass the quality check.
 
 ### 4. Everyday use
 

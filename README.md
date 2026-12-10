@@ -45,7 +45,7 @@ Details: [notes/baseline-findings.md](notes/baseline-findings.md).
 | 1a Apply to a job (light research, tailor resume) | 617k | 70k | 88k | -86% | 22 / 19 / 22 |
 | 1b Interview prep weeks later (paste 1a, deep research) | 1,070k | 202k | 223k | -79% | 23 / 22 / – |
 | 2 Plan a course assignment | 500k (2 runs: 338k–662k) | 56k | 63k | -87% | 23 / 23 / – |
-| 3 Resume a long multi-day discussion | 951k | 128k | 135k | -86% | 22 / 19 / 21 |
+| 3 Resume a long multi-day discussion | 951k | 128k | 135k | -86% | 22 / 19 / 20 |
 | 4 Control: quick 2-turn English check | 82k (2 runs) | 10k | 11k | -86% | 23 / 23 / – |
 | **Total** | 3,221k | 466k | 520k | -84% | |
 
@@ -56,7 +56,7 @@ API-equivalent cost fell 64% (less than tokens, because removed tokens were most
 ## Limitations
 - Chat numbers are estimates from an export; system prompts and file contents are missing.
 - Mostly one run per task and condition, and runs vary a lot (task 2 baseline: 338k vs 662k).
-- Some quality scores are provisional (scored by Claude); `results/quality.csv` marks which ones I reviewed. v5 scores were all reviewed by me.
+- Some quality scores are provisional (scored by Claude); `results/quality.csv` marks which ones I reviewed. v4 and v5 scores were all reviewed by me.
 - Compression can drop context (v1 lost that spring 2027 is my final semester; v2's memo prompt fixed this case).
 - Test isolation matters: global rules and project memory leaked into early test runs (one invented a resume bullet). Those runs were discarded and re-run isolated.
 - Daily-use rules can't route tools per request the way the test runner does, so real savings should be smaller than the test-set number.

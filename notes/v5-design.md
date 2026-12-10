@@ -2,7 +2,10 @@
 
 Status: built and run once (2026-12-10). Tokens and cost are measured. Quality is scored provisionally by Claude for tasks 1a, 1b, 2 and 4 (all within the quality bar); task 3 (reviewed by Yuka) drops to 19 (baseline 22) because the Haiku-written final memo moved a fall decision to spring.
 
-What was built: one regex rule (`routeModel` in `system/v5.js`) on top of v4. It sends fixed-procedure turns (summarize, list, table, format) to Haiku and keeps compare, rewrite and judgment turns on the default model. There is no multi-agent orchestrator. Whether the rule is good enough depends on the quality scores, which are not done yet.
+What was built: one regex rule (`routeModel` in `system/v5.js`) on top of v4. It sends fixed-procedure turns (summarize, list, table, format) to Haiku and keeps compare, rewrite and judgment turns on the default model. There is no multi-agent orchestrator. 
+
+## Decision (Yuka, 2026-12-10): not adopted
+v5 is not used in daily use; daily use stays on the v4 rules. Reasons: cost fell only 14% (tokens about the same), quality fell 1 point on 4 tasks, and on task 3 the Haiku-written final memo mixed up a decision (moved MBA 290N from fall to spring). Keeping decisions correct in long chats is the main quality goal of this study, so a 14% saving is not worth that risk. Caveat: one run per task, so this is a conclusion from a single trial.
 
 ## Where the idea came from
 On 11/25 the question was whether the tasks had to be fixed in advance, or whether an orchestrator could route any task and cut tokens. The answer then: the system can work for any task, but measuring the effect needs fixed tasks, so the test tasks are a yardstick, not the scope. The orchestrator idea had three parts:

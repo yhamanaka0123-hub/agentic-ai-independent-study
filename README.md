@@ -4,7 +4,7 @@ Applied Agentic AI Independent Study (Haas MBA, Fall B 2026, 1 unit). **Draft �
 
 I use Claude chat and Claude Code heavily every day. This project measures where my tokens actually go, builds a small task-agnostic layer around Claude Code that removes the waste, and checks on a fixed test set that output quality holds.
 
-**Result so far:** across 5 test tasks, v2 cut tokens by **86%** (3.22M → 0.47M; API-equivalent cost -64%), but quality dropped on two tasks. v3 and v4 fixed those drops; v4 keeps tokens at **-84%** (0.52M). v5 sends simple turns to a cheaper model and cut cost a further 14% (one run per task). Provisional quality scores: 4 of 5 tasks keep quality, but task 3 drops (19 vs 22) because the cheaper model mixed up a decision in the final summary.
+**Result so far:** across 5 test tasks, v2 cut tokens by **86%** (3.22M → 0.47M; API-equivalent cost -64%), but quality dropped on two tasks. v3 and v4 fixed those drops; v4 keeps tokens at **-84%** (0.52M). v5 sends simple turns to a cheaper model and cut cost a further 14% (one run per task). Provisional quality scores: 4 of 5 tasks keep quality, but task 3 drops (19 vs 22) because the cheaper model mixed up a decision in the final summary. So I did not adopt v5; daily use stays on v4.
 
 ## Starting point
 - **Chat (1,552 conversations, estimated):** about 98% of tokens are Claude re-reading earlier conversation. Conversations with 51+ turns are 8% of conversations but 90% of tokens.
@@ -29,7 +29,7 @@ Details: [notes/baseline-findings.md](notes/baseline-findings.md).
 
 `system/v3.js` and `system/v4.js` fix what grading v2 and v3 found: shortening must keep guesses marked as guesses, things to check before sending, and next steps (listed together at the end); the memo keeps decisions apart from suggestions and keeps people and roles exactly as stated; research searches as much as the answer needs.
 
-`system/v5.js` adds one rule on top of v4: turns that follow a fixed procedure (summarize, list, table, format) go to Haiku, while compare, rewrite and judgment turns stay on the default model. It is a single regex rule, not a multi-agent orchestrator ([notes/v5-design.md](notes/v5-design.md)).
+`system/v5.js` adds one rule on top of v4: turns that follow a fixed procedure (summarize, list, table, format) go to Haiku, while compare, rewrite and judgment turns stay on the default model. It is a single regex rule, not a multi-agent orchestrator ([notes/v5-design.md](notes/v5-design.md)). **Not adopted:** it saved 14% of cost, but on task 3 the cheaper model moved a decision from fall to spring in the final memo, and keeping decisions correct is the main quality goal here (one run per task).
 
 **Daily use:** the same rules are in `~/.claude/CLAUDE.md` for all my Claude Code sessions, plus a hook that suggests a handoff and a fresh session once a session's context passes ~120k tokens. Chat gets a personal-preferences text ([notes/chat-preferences.md](notes/chat-preferences.md)). Real usage is tracked weekly with `scripts/cc_usage.js` ([notes/daily-use-plan.md](notes/daily-use-plan.md)).
 

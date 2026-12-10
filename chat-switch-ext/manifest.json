@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Chat Switch (personal)",
+  "version": "0.1.0",
+  "description": "claude.aiの会話が長くなったら新しいチャットへ自動で移る。記録はこのPCのchrome.storage.localだけ。",
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://claude.ai/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Chat Switch",
+    "default_popup": "popup.html"
+  }
+}

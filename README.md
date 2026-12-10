@@ -57,6 +57,7 @@ API-equivalent cost fell 64% (less than tokens, because removed tokens were most
 - Chat numbers are estimates from an export; system prompts and file contents are missing.
 - Mostly one run per task and condition, and runs vary a lot (task 2 baseline: 338k vs 662k).
 - Some quality scores are provisional (scored by Claude); `results/quality.csv` marks which ones I reviewed. v4 and v5 scores were all reviewed by me.
+- v4 is at the edge of my quality rule on task 3 (20 vs 22): its final memo keeps decisions right but is longer and harder to follow than the baseline, which opens with the goal.
 - Compression can drop context (v1 lost that spring 2027 is my final semester; v2's memo prompt fixed this case).
 - Test isolation matters: global rules and project memory leaked into early test runs (one invented a resume bullet). Those runs were discarded and re-run isolated.
 - Daily-use rules can't route tools per request the way the test runner does, so real savings should be smaller than the test-set number.

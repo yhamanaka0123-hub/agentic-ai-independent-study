@@ -28,7 +28,7 @@ fs.mkdirSync(runDir, { recursive: true });
 const csv = path.join(root, 'results', 'runs.csv');
 fs.mkdirSync(path.dirname(csv), { recursive: true });
 if (!fs.existsSync(csv)) fs.writeFileSync(csv, 'run_id,task,condition,turn,model_calls,input,cache_write,cache_read,output,total,cost_usd,seconds\n');
-const totals = { input: 0, cache_write: 0, cache_read: 0, output: 0, cost: 0 };
+const totals = { input: 0, cache_write: 0, cache_read: 0, output: 0, memoCost: 0, chatCost: 0 };
 
 function callClaude(args, input, turnLabel, turnText, model) {
   const t0 = Date.now();
@@ -41,7 +41,9 @@ function callClaude(args, input, turnLabel, turnText, model) {
   const u = j.usage || {};
   const row = { input: u.input_tokens || 0, cache_write: u.cache_creation_input_tokens || 0, cache_read: u.cache_read_input_tokens || 0, output: u.output_tokens || 0 };
   const total = row.input + row.cache_write + row.cache_read + row.output;
-  Object.keys(row).forEach(k => totals[k] += row[k]); totals.cost += j.total_cost_usd || 0;
+  Object.keys(row).forEach(k => totals[k] += row[k]);
+  // total_cost_usd is the running total of the session: keep the latest value; the memo (turn 0) is its own session.
+  totals[turnLabel === 0 ? 'memoCost' : 'chatCost'] = j.total_cost_usd || 0;
   fs.writeFileSync(path.join(runDir, `turn${turnLabel}.md`), `${model ? `## Model\n\n${model}\n\n` : ''}## Prompt\n\n${turnText}\n\n## Response\n\n${j.result || ''}\n`);
   fs.appendFileSync(csv, [runId, task.id, condition, turnLabel, j.num_turns || '', row.input, row.cache_write, row.cache_read, row.output, total, (j.total_cost_usd || 0).toFixed(4), secs].join(',') + '\n');
   console.log(`turn ${turnLabel}: ${total.toLocaleString()} tokens (${secs}s)${model ? ` [${model}]` : ''}`);
@@ -89,5 +91,5 @@ const logDir = path.join(os.homedir(), '.claude', 'projects', workDir.replace(/[
 if (fs.existsSync(logDir)) fs.rmSync(logDir, { recursive: true, force: true });
 
 const grand = totals.input + totals.cache_write + totals.cache_read + totals.output;
-console.log(`\n${runId}: ${grand.toLocaleString()} tokens total, cache_read ${(100 * totals.cache_read / grand).toFixed(0)}%, ~$${totals.cost.toFixed(2)} API-equivalent`);
+console.log(`\n${runId}: ${grand.toLocaleString()} tokens total, cache_read ${(100 * totals.cache_read / grand).toFixed(0)}%, ~$${(totals.memoCost + totals.chatCost).toFixed(2)} API-equivalent`);
 console.log(`responses: private/runs/${runId}/`);

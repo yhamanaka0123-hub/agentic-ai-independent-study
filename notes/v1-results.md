@@ -4,12 +4,14 @@ Same 5 test tasks and scripted turns as the baseline, run with `node scripts/run
 
 | Task | Baseline tokens | v1 tokens | Change | Cost change | Quality (base → v1) |
 |---|---|---|---|---|---|
-| task1a-apply | 617,357 | 99,088 | -84% | -36% | 22 → 21 |
-| task1b-interview | 1,069,719 | 231,211 | -78% | -35% | 23 → 23 |
-| task2-assignment-plan | 661,772 | 59,593 | -91% | -77% | 23 → 23 |
-| task3-continue-discussion | 951,274 | 126,058 | -87% | -85% | 22 → 21 |
-| task4-quick-check | 83,896 | 11,716 | -86% | -63% | 23 → 23 |
-| **Total** | 3,384,018 | 527,666 | **-84%** | **-61%** | |
+| task1a-apply | 617,357 | 99,088 | -84% | -44% | 22 → 21 |
+| task1b-interview | 1,069,719 | 231,211 | -78% | -36% | 23 → 23 |
+| task2-assignment-plan | 661,772 | 59,593 | -91% | -78% | 23 → 23 |
+| task3-continue-discussion | 951,274 | 126,058 | -87% | -80% | 22 → 21 |
+| task4-quick-check | 83,896 | 11,716 | -86% | -61% | 23 → 23 |
+| **Total** | 3,384,018 | 527,666 | **-84%** | **-59%** | |
+
+Cost figures corrected 2026-12-11 (the script had added up a running total; tokens were not affected).
 
 Quality scores are provisional (scored by Claude with `tasks/rubric.md`, max 25) and still need the user's review. Every v1 run meets the "keeps quality" rule (total no more than 2 below baseline, no item down by more than 1).
 

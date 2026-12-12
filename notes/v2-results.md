@@ -9,7 +9,9 @@ Table from `node scripts/compare.js` (mean over runs; n and range shown where a 
 | task2-assignment-plan | 500k (2; 338k–662k) | 60k | 56k | -88% | -89% | 23 / 23 / 23 |
 | task3-continue-discussion | 951k (1) | 126k | 128k | -87% | -87% | 22 / 21 / 22 |
 | task4-quick-check | 82k (2; 81k–84k) | 12k | 10k | -86% | -88% | 23 / 23 / 23 |
-| **Total** | 3,221k | 528k | 466k | -84% (cost -59%) | **-86% (cost -64%)** | |
+| **Total** | 3,221k | 528k | 466k | -84% (cost -57%) | **-86% (cost -61%)** | |
+
+Cost figures corrected 2026-12-11 (the script had added up a running total; tokens were not affected).
 
 Quality scores are provisional (Claude, `tasks/rubric.md`, max 25), pending the user's review.
 

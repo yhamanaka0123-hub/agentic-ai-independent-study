@@ -7,13 +7,17 @@ const rows = fs.readFileSync(path.join(root, 'results/runs.csv'), 'utf8').trim()
 const quality = Object.fromEntries(fs.readFileSync(path.join(root, 'results/quality.csv'), 'utf8').trim().split('\n').slice(1)
   .map(l => { const c = l.split(','); return [c[0], +c[6]]; }));
 
+// cost_usd is the running total of its session, so a run costs its last turn's value,
+// plus turn 0 (the handoff memo), which is a separate session. Token columns are per turn.
 const runs = {};
 for (const r of rows) {
   const [id, task, cond] = r;
   if (task.startsWith('pilot')) continue;
-  runs[id] = runs[id] || { task, cond, t: 0, usd: 0 };
-  runs[id].t += +r[9]; runs[id].usd += +r[10];
+  runs[id] = runs[id] || { task, cond, t: 0, memoUsd: 0, chatUsd: 0 };
+  runs[id].t += +r[9];
+  if (r[3] === '0') runs[id].memoUsd += +r[10]; else runs[id].chatUsd = +r[10];
 }
+for (const r of Object.values(runs)) r.usd = r.memoUsd + r.chatUsd;
 const groups = {};
 for (const [id, r] of Object.entries(runs)) (groups[r.task + '|' + r.cond] = groups[r.task + '|' + r.cond] || []).push({ id, ...r });
 const mean = a => a.reduce((s, x) => s + x, 0) / a.length;

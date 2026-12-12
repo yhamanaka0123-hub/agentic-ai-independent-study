@@ -7,6 +7,8 @@ What was built: one regex rule (`routeModel` in `system/v5.js`) on top of v4. It
 ## Decision (Yuka, 2026-12-10): not adopted
 v5 is not used in daily use; daily use stays on the v4 rules. Reasons: cost fell only 14% (tokens about the same), quality fell 1–2 points on 4 tasks, and on task 3 the Haiku-written final memo mixed up a decision (moved MBA 290N from fall to spring). Keeping decisions correct in long chats is the main quality goal of this study, so a 14% saving is not worth that risk. Caveat: one run per task, so this is a conclusion from a single trial.
 
+Correction (2026-12-11): the 14% came from a script error that added up a running total. The correct saving is about 20% (table below). The decision above was made with the 14% figure and is unchanged.
+
 ## Where the idea came from
 On 11/25 the question was whether the tasks had to be fixed in advance, or whether an orchestrator could route any task and cut tokens. The answer then: the system can work for any task, but measuring the effect needs fixed tasks, so the test tasks are a yardstick, not the scope. The orchestrator idea had three parts:
 
@@ -43,11 +45,13 @@ Parts 2 and 3 went into v1–v4 (long-chat handoff and memo, the chat-switch ext
 
 | Task | Turns sent to Haiku | v4 cost | v5 cost | Change |
 |---|---|---|---|---|
-| task1a-apply | 5 | $1.56 | $1.50 | -4% |
-| task1b-interview | 5 | $3.10 | $2.70 | -13% |
-| task2-assignment-plan | 2, 6 | $0.86 | $0.47 | -45% |
-| task3-continue-discussion | 6 | $0.97 | $0.89 | -8% |
-| task4-quick-check | 2 | $0.11 | $0.11 | 0% |
-| **Total** | | **$6.60** | **$5.67** | **-14%** |
+| task1a-apply | 5 | $0.44 | $0.39 | -10% |
+| task1b-interview | 5 | $0.91 | $0.78 | -14% |
+| task2-assignment-plan | 2, 6 | $0.23 | $0.08 | -65% |
+| task3-continue-discussion | 6 | $0.28 | $0.23 | -17% |
+| task4-quick-check | 2 | $0.07 | $0.06 | -26% |
+| **Total** | | **$1.93** | **$1.54** | **-20%** |
+
+Costs corrected 2026-12-11; v4 is its first run.
 
 Total tokens barely moved (520k -> 518k): routing saves money, not tokens. One run per task, so small differences are noise. Next: score v5 quality, mainly the Haiku turns.

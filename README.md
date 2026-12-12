@@ -1,10 +1,10 @@
 # Cutting My Own Claude Token Usage
 
-Applied Agentic AI Independent Study (Haas MBA, Fall B 2026, 1 unit). **Draft — updated 2026-12-10; final version due by 2026-12-16.**
+Applied Agentic AI Independent Study (Haas MBA, Fall B 2026, 1 unit). **Draft — updated 2026-12-11; final version due by 2026-12-16.**
 
 I use Claude chat and Claude Code heavily every day. This project measures where my tokens actually go, builds a small task-agnostic layer around Claude Code that removes the waste, and checks on a fixed test set that output quality holds.
 
-**Result so far:** across 5 test tasks, v2 cut tokens by **86%** (3.22M → 0.47M; API-equivalent cost -64%), but quality dropped on two tasks. v3 and v4 fixed those drops; v4 keeps tokens at **-84%** (0.52M). v5 sends simple turns to a cheaper model and cut cost a further 14% (one run per task). Quality scores (reviewed by me): the other 4 tasks drop 1–2 points but still "keep quality" under my rule (total no more than 2 below baseline, no item down by more than 1; see `tasks/rubric.md`), while task 3 fails it (19 vs 22) because the cheaper model mixed up a decision in the final summary. So I did not adopt v5; daily use stays on v4.
+**Result so far:** across 5 test tasks, v2 cut tokens by **86%** (3.22M → 0.47M; API-equivalent cost -61%), but quality dropped on two tasks. v3 and v4 fixed those drops; v4 keeps tokens at **-84%** (0.51M, mean of two runs). v5 sends simple turns to a cheaper model and cut cost by about a further 20% (one run per task). Quality scores (reviewed by me): the other 4 tasks drop 1–2 points but still "keep quality" under my rule (total no more than 2 below baseline, no item down by more than 1; see `tasks/rubric.md`), while task 3 fails it (19 vs 22) because the cheaper model mixed up a decision in the final summary. So I did not adopt v5; daily use stays on v4.
 
 ## Starting point
 - **Chat (1,552 conversations, estimated):** about 98% of tokens are Claude re-reading earlier conversation. Conversations with 51+ turns are 8% of conversations but 90% of tokens.
@@ -29,7 +29,7 @@ Details: [notes/baseline-findings.md](notes/baseline-findings.md).
 
 `system/v3.js` and `system/v4.js` fix what grading v2 and v3 found: shortening must keep guesses marked as guesses, things to check before sending, and next steps (listed together at the end); the memo keeps decisions apart from suggestions and keeps people and roles exactly as stated; research searches as much as the answer needs.
 
-`system/v5.js` adds one rule on top of v4: turns that follow a fixed procedure (summarize, list, table, format) go to Haiku, while compare, rewrite and judgment turns stay on the default model. It is a single regex rule, not a multi-agent orchestrator ([notes/v5-design.md](notes/v5-design.md)). **Not adopted:** it saved 14% of cost, but on task 3 the cheaper model moved a decision from fall to spring in the final memo, and keeping decisions correct is the main quality goal here (one run per task).
+`system/v5.js` adds one rule on top of v4: turns that follow a fixed procedure (summarize, list, table, format) go to Haiku, while compare, rewrite and judgment turns stay on the default model. It is a single regex rule, not a multi-agent orchestrator ([notes/v5-design.md](notes/v5-design.md)). **Not adopted:** it saved about 20% of cost, but on task 3 the cheaper model moved a decision from fall to spring in the final memo, and keeping decisions correct is the main quality goal here (one run per task).
 
 **Daily use:** the same rules are in `~/.claude/CLAUDE.md` for all my Claude Code sessions, plus a hook that suggests a handoff and a fresh session once a session's context passes ~120k tokens. Chat gets a personal-preferences text ([notes/chat-preferences.md](notes/chat-preferences.md)). Real usage is tracked weekly with `scripts/cc_usage.js` ([notes/daily-use-plan.md](notes/daily-use-plan.md)).
 
@@ -40,22 +40,23 @@ Details: [notes/baseline-findings.md](notes/baseline-findings.md).
 - The files I install into `~/.claude` are kept in `daily-use/`.
 
 ## Evidence
-| Task | Baseline | v2 | v4 | v4 change | Quality (/25, base / v2 / v4) |
+| Task | Baseline | v2 | v4 (mean of 2 runs) | v4 change | Quality (/25, base / v2 / v4) |
 |---|---|---|---|---|---|
-| 1a Apply to a job (light research, tailor resume) | 617k | 70k | 88k | -86% | 22 / 19 / 22 |
-| 1b Interview prep weeks later (paste 1a, deep research) | 1,070k | 202k | 223k | -79% | 23 / 22 / – |
-| 2 Plan a course assignment | 500k (2 runs: 338k–662k) | 56k | 63k | -87% | 23 / 23 / – |
-| 3 Resume a long multi-day discussion | 951k | 128k | 135k | -86% | 22 / 19 / 20 |
+| 1a Apply to a job (light research, tailor resume) | 617k | 70k | 91k (88k–93k) | -85% | 22 / 19 / 22 |
+| 1b Interview prep weeks later (paste 1a, deep research) | 1,070k | 202k | 208k (193k–223k) | -81% | 23 / 22 / – |
+| 2 Plan a course assignment | 500k (2 runs: 338k–662k) | 56k | 62k (62k–63k) | -88% | 23 / 23 / – |
+| 3 Resume a long multi-day discussion | 951k | 128k | 134k (132k–135k) | -86% | 22 / 19 / 20 |
 | 4 Control: quick 2-turn English check | 82k (2 runs) | 10k | 11k | -86% | 23 / 23 / – |
-| **Total** | 3,221k | 466k | 520k | -84% | |
+| **Total** | 3,221k | 466k | 506k | -84% | |
 
-v4 was scored only on the two tasks where v2 dropped. v1 and v3 numbers are in `results/`. v5 vs v4: tokens about the same (520k → 518k), cost $6.60 → $5.67 (-14%), see [notes/v5-design.md](notes/v5-design.md).
+v4 was run twice, with similar totals (520k and 491k; -84% and -85%). Only the first run was scored, and only on the two tasks where v2 dropped. v1 and v3 numbers are in `results/`. v5 vs the first v4 run: tokens about the same (520k → 518k), cost $1.93 → $1.54 (-20%), see [notes/v5-design.md](notes/v5-design.md).
 
-API-equivalent cost fell 64% (less than tokens, because removed tokens were mostly cheap cache reads). Per-turn data: `results/runs.csv`; scores: `results/quality.csv`; write-ups: [notes/v1-results.md](notes/v1-results.md), [notes/v2-results.md](notes/v2-results.md).
+With v2, API-equivalent cost fell 61% (v4: 56%; less than tokens, because removed tokens were mostly cheap cache reads). Per-turn data: `results/runs.csv`; scores: `results/quality.csv`; write-ups: [notes/v1-results.md](notes/v1-results.md), [notes/v2-results.md](notes/v2-results.md).
 
 ## Limitations
 - Chat numbers are estimates from an export; system prompts and file contents are missing.
-- Mostly one run per task and condition, and runs vary a lot (task 2 baseline: 338k vs 662k).
+- Mostly one run per task and condition, and runs vary a lot (task 2 baseline: 338k vs 662k). v4 has two runs per task; the second run was not scored.
+- Cost figures were corrected on 2026-12-11: the logged cost is a running total per session, and the first version of the script added it up every turn. Token counts were not affected.
 - Some quality scores are provisional (scored by Claude); `results/quality.csv` marks which ones I reviewed. v4 and v5 scores were all reviewed by me.
 - v4 is at the edge of my quality rule on task 3 (20 vs 22): its final memo keeps decisions right but is longer and harder to follow than the baseline, which opens with the goal.
 - Compression can drop context (v1 lost that spring 2027 is my final semester; v2's memo prompt fixed this case).

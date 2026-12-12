@@ -43,13 +43,13 @@ Details: [notes/baseline-findings.md](notes/baseline-findings.md).
 | Task | Baseline | v2 | v4 (mean of 2 runs) | v4 change | Quality (/25, base / v2 / v4) |
 |---|---|---|---|---|---|
 | 1a Apply to a job (light research, tailor resume) | 617k | 70k | 91k (88k–93k) | -85% | 22 / 19 / 22 |
-| 1b Interview prep weeks later (paste 1a, deep research) | 1,070k | 202k | 208k (193k–223k) | -81% | 23 / 22 / – |
-| 2 Plan a course assignment | 500k (2 runs: 338k–662k) | 56k | 62k (62k–63k) | -88% | 23 / 23 / – |
+| 1b Interview prep weeks later (paste 1a, deep research) | 1,070k | 202k | 208k (193k–223k) | -81% | 23 / 22 / 22 |
+| 2 Plan a course assignment | 500k (2 runs: 338k–662k) | 56k | 62k (62k–63k) | -88% | 23 / 23 / 22 |
 | 3 Resume a long multi-day discussion | 951k | 128k | 134k (132k–135k) | -86% | 22 / 19 / 20 |
-| 4 Control: quick 2-turn English check | 82k (2 runs) | 10k | 11k | -86% | 23 / 23 / – |
+| 4 Control: quick 2-turn English check | 82k (2 runs) | 10k | 11k | -86% | 23 / 23 / 22 |
 | **Total** | 3,221k | 466k | 506k | -84% | |
 
-v4 was run twice, with similar totals (520k and 491k; -84% and -85%). Only the first run was scored, and only on the two tasks where v2 dropped. v1 and v3 numbers are in `results/`. v5 vs the first v4 run: tokens about the same (520k → 518k), cost $1.93 → $1.54 (-20%), see [notes/v5-design.md](notes/v5-design.md).
+v4 was run twice, with similar totals (520k and 491k; -84% and -85%). Only the first run was scored. v1 and v3 numbers are in `results/`. v5 vs the first v4 run: tokens about the same (520k → 518k), cost $1.93 → $1.54 (-20%), see [notes/v5-design.md](notes/v5-design.md).
 
 With v2, API-equivalent cost fell 61% (v4: 56%; less than tokens, because removed tokens were mostly cheap cache reads). Per-turn data: `results/runs.csv`; scores: `results/quality.csv`; write-ups: [notes/v1-results.md](notes/v1-results.md), [notes/v2-results.md](notes/v2-results.md).
 
@@ -57,12 +57,14 @@ With v2, API-equivalent cost fell 61% (v4: 56%; less than tokens, because remove
 - Chat numbers are estimates from an export; system prompts and file contents are missing.
 - Mostly one run per task and condition, and runs vary a lot (task 2 baseline: 338k vs 662k). v4 has two runs per task; the second run was not scored.
 - Cost figures were corrected on 2026-12-11: the logged cost is a running total per session, and the first version of the script added it up every turn. Token counts were not affected.
-- Some quality scores are provisional (scored by Claude); `results/quality.csv` marks which ones I reviewed. v4 and v5 scores were all reviewed by me.
+- Some quality scores are provisional (scored by Claude); `results/quality.csv` marks which ones I reviewed. All v1 scores are still provisional; the rest were reviewed by me.
 - v4 is at the edge of my quality rule on task 3 (20 vs 22): its final memo keeps decisions right but is longer and harder to follow than the baseline, which opens with the goal.
 - Compression can drop context (v1 lost that spring 2027 is my final semester; v2's memo prompt fixed this case).
 - Test isolation matters: global rules and project memory leaked into early test runs (one invented a resume bullet). Those runs were discarded and re-run isolated.
 - Daily-use rules can't route tools per request the way the test runner does, so real savings should be smaller than the test-set number.
 - Tested in headless Claude Code with scripted turns, not my live interactive use; chat itself can't be changed this way.
+- On Dec 10 I also lowered Claude Code's auto-compact threshold to 400k tokens for all models. Real usage from that date mixes the effect of v4 with the effect of this setting, so I can't separate them.
+- The Chrome extension has only been in use since Dec 9, so there are only a few days of real use to judge it by.
 - Five task types from one person's usage.
 
 ## How to run

@@ -1,6 +1,6 @@
 # Cutting My Own Claude Token Usage
 
-Applied Agentic AI Independent Study (Haas MBA, Fall B 2026, 1 unit). **Draft — updated 2026-12-11; final version due by 2026-12-16.**
+Applied Agentic AI Independent Study (Haas MBA, Fall B 2026, 1 unit). **Draft — updated 2026-12-12; final version due by 2026-12-16.**
 
 I use Claude chat and Claude Code heavily every day. This project measures where my tokens actually go, builds a small task-agnostic layer around Claude Code that removes the waste, and checks on a fixed test set that output quality holds.
 
@@ -53,6 +53,16 @@ v4 was run twice, with similar totals (520k and 491k; -84% and -85%). The table 
 
 With v2, API-equivalent cost fell 61% (v4: 56%; less than tokens, because removed tokens were mostly cheap cache reads). Per-turn data: `results/runs.csv`; scores: `results/quality.csv`; write-ups: [notes/v1-results.md](notes/v1-results.md), [notes/v2-results.md](notes/v2-results.md).
 
+### Does it matter when I switch to a new chat?
+In daily use, summaries seemed worse when I moved to a new chat in the middle of something. I ran a small test on 2026-12-12 with two made-up conversations. Each was cut once at a clean break and once mid-task, and the same four follow-up questions were asked with either the full conversation or only a Haiku memo (two memos per cut, 12 runs in total).
+
+| Where the conversation was cut | Memo score vs full conversation (/25, mean of 4) | Memo runs within 2 points |
+|---|---|---|
+| Clean break | -1.75 | 4 of 4 |
+| Mid-task | -3.75 | 0 of 4 |
+
+This suggests finishing the current piece of work before switching. The conversations were too short to save any tokens, so this test only compares quality.
+
 ## Limitations
 - Chat numbers are estimates from an export; system prompts and file contents are missing.
 - Mostly one run per task and condition, and runs vary a lot (task 2 baseline: 338k vs 662k). v4 has two runs per task, and their scores differ by at most 1 point.
@@ -65,6 +75,7 @@ With v2, API-equivalent cost fell 61% (v4: 56%; less than tokens, because remove
 - Tested in headless Claude Code with scripted turns, not my live interactive use; chat itself can't be changed this way.
 - On Dec 10 I also lowered Claude Code's auto-compact threshold to 400k tokens for all models. Real usage from that date mixes the effect of v4 with the effect of this setting, so I can't separate them.
 - The Chrome extension has only been in use since Dec 9, so there are only a few days of real use to judge it by.
+- The switching test is small: two made-up conversations, two memos per cut, scored by Claude knowing which condition was which (I reviewed two of the 12 scores). It tests a Haiku memo, not the Chrome extension, which makes no memo and asks the new chat to search the old one. Its inputs and outputs are not in the repository.
 - Five task types from one person's usage.
 
 ## How to run

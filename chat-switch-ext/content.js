@@ -1,10 +1,9 @@
-// Chat Switch: claude.aiの会話が長くなったら新しいチャットへ移る（自分専用）。
+// Chat Switch: claude.aiの会話が長くなったら新しいチャットへの移動を案内する（自分専用）。
 // 外部への送信はしない。会話の往復数はclaude.ai自身の画面用APIから読む（同じサイト内）。
 // 記録は chrome.storage.local だけ。
 
-const THRESHOLD = 20;      // この往復数に達したら（その返事が終わった時点で）切り替えを出す
-const REASK_AFTER = 10;      // キャンセル後、さらにこの往復数で再度たずねる
-const COUNTDOWN_SEC = 5;
+const THRESHOLD = 20;      // この往復数に達したら（その返事が終わった時点で）案内を出す
+const REASK_AFTER = 5;       // 「もう少し続ける」の後、さらにこの往復数で再度たずねる
 const CHAIN_SUGGEST = 5;     // 同じ流れがこの本数続いたらProject化を勧める
 const PENDING_TTL_MS = 120000;   // 送信前の待ちはこれで捨てる
 const LINK_TTL_MS = 600000;      // 送信後、新しいチャットとつなぐまでの待ち
@@ -103,43 +102,43 @@ function banner(id, html, buttons) {
 }
 
 // --- 切り替え ---------------------------------------------------------------
-let countdownFor = null;
+// 往復数だけでは区切りのよさが分からないので、自動では移らず、本人に選んでもらう。
+let offer = null; // 表示中の案内 { id, info, chat }
 
-function startCountdown(id, info, chat) {
-  if (countdownFor === id) return;
-  countdownFor = id;
-  let left = COUNTDOWN_SEC;
-  let cancelled = false;
-  const text = () => `${info.turns}往復になりました。${left}秒後に新しいチャットへ移ります`;
-  const { span } = banner("cs-countdown", text(), [
-    ["キャンセル", async () => {
-      cancelled = true;
-      countdownFor = null;
+function closeOffer() {
+  document.getElementById("cs-offer")?.remove();
+  offer = null;
+}
+
+async function showOffer(id, info, chat) {
+  const isNew = offer?.id !== id;
+  offer = { id, info, chat };
+  banner("cs-offer", `${info.turns}往復になりました。話の区切りがよければ、新しいチャットへ移れます`, [
+    ["区切りがいいので移る", () => switchNow(id, info, chat)],
+    ["もう少し続ける", async () => {
+      offer = null;
       await updateChat(id, { cancelledAtTurns: info.turns });
       await logEvent("cancel", { chatId: id, turns: info.turns });
     }],
   ]);
-  const timer = setInterval(async () => {
-    if (cancelled) return clearInterval(timer);
-    left--;
-    span.textContent = text();
-    if (left > 0) return;
-    clearInterval(timer);
-    document.getElementById("cs-countdown")?.remove();
-    // 送信前に同じチャットで返事が始まっていたら中止
-    if (chatIdFromPath() !== id || document.querySelector(sel.streaming)) { countdownFor = null; return; }
-    await store.set("pending", {
-      fromId: id,
-      fromTitle: info.title,
-      projectId: info.projectId,
-      chainId: chat.chainId || id,
-      chainPos: chat.chainPos || 1,
-      createdAt: now(),
-    });
-    await updateChat(id, { switchedAt: new Date().toISOString(), turnsAtSwitch: info.turns });
-    await logEvent("switch", { chatId: id, turns: info.turns, inProject: !!info.projectId });
-    location.href = info.projectId ? `/project/${info.projectId}` : "/new";
-  }, 1000);
+  if (isNew) await logEvent("offer", { chatId: id, turns: info.turns });
+}
+
+async function switchNow(id, info, chat) {
+  offer = null;
+  // 返事の途中なら移らない。返事が終わったらまた案内が出る
+  if (chatIdFromPath() !== id || document.querySelector(sel.streaming)) return;
+  await store.set("pending", {
+    fromId: id,
+    fromTitle: info.title,
+    projectId: info.projectId,
+    chainId: chat.chainId || id,
+    chainPos: chat.chainPos || 1,
+    createdAt: now(),
+  });
+  await updateChat(id, { switchedAt: new Date().toISOString(), turnsAtSwitch: info.turns });
+  await logEvent("switch", { chatId: id, turns: info.turns, inProject: !!info.projectId });
+  location.href = info.projectId ? `/project/${info.projectId}` : "/new";
 }
 
 let sending = false;
@@ -200,7 +199,7 @@ async function check(id, replyEnded) {
   let chat = ((await store.get("chats")) || {})[id] || {};
   const pending = await store.get("pending");
 
-  // 自動で作ったチャットなら、前のチャットとつなぐ
+  // 案内から作ったチャットなら、前のチャットとつなぐ
   if (pending && pending.sentAt && id !== pending.fromId && !chat.parent && now() - pending.sentAt < LINK_TTL_MS) {
     chat = await updateChat(id, {
       parent: pending.fromId,
@@ -228,7 +227,7 @@ async function check(id, replyEnded) {
   const limit = chat.cancelledAtTurns ? chat.cancelledAtTurns + REASK_AFTER : THRESHOLD;
   // 古い長い会話を開いただけでは動かさない。このタブで返事が終わったときだけ。
   if (replyEnded && !chat.switchedAt && info.turns >= limit && !document.querySelector(sel.streaming)) {
-    startCountdown(id, info, chat);
+    await showOffer(id, info, chat);
   }
 }
 
@@ -242,6 +241,7 @@ async function tick() {
   }
 
   const id = chatIdFromPath();
+  if (offer && offer.id !== id) closeOffer();
   if (!id) { lastId = null; return; }
   const streaming = !!document.querySelector(sel.streaming);
   const replyEnded = (wasStreaming || sawStreaming) && !streaming;

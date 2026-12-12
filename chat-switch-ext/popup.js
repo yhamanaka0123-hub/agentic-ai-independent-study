@@ -23,7 +23,7 @@ chrome.storage.local.get(["chats", "events"]).then(({ chats = {}, events = [] })
   const chains = new Set(list.map(([, c]) => c.chainId));
   document.getElementById("stats").innerHTML =
     `記録したチャット：${list.length}<br>` +
-    `自動切り替え：${count("switch")}　キャンセル：${count("cancel")}<br>` +
+    `案内：${count("offer")}　移った：${count("switch")}　続けた：${count("cancel")}<br>` +
     `送信失敗：${count("send_failed")}　Project提案：${count("project_suggest")}<br>` +
     `流れ（チェーン）の数：${chains.size}`;
 

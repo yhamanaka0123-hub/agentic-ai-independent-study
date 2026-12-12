@@ -49,16 +49,16 @@ Details: [notes/baseline-findings.md](notes/baseline-findings.md).
 | 4 Control: quick 2-turn English check | 82k (2 runs) | 10k | 11k | -86% | 23 / 23 / 22 |
 | **Total** | 3,221k | 466k | 506k | -84% | |
 
-v4 was run twice, with similar totals (520k and 491k; -84% and -85%). Only the first run was scored. v1 and v3 numbers are in `results/`. v5 vs the first v4 run: tokens about the same (520k → 518k), cost $1.93 → $1.54 (-20%), see [notes/v5-design.md](notes/v5-design.md).
+v4 was run twice, with similar totals (520k and 491k; -84% and -85%). The table shows the first run's quality scores; the second run scored 22 / 23 / 23 / 20 / 21 (same task order), so both runs keep quality under my rule on all five tasks. v1 and v3 numbers are in `results/`. v5 vs the first v4 run: tokens about the same (520k → 518k), cost $1.93 → $1.54 (-20%), see [notes/v5-design.md](notes/v5-design.md).
 
 With v2, API-equivalent cost fell 61% (v4: 56%; less than tokens, because removed tokens were mostly cheap cache reads). Per-turn data: `results/runs.csv`; scores: `results/quality.csv`; write-ups: [notes/v1-results.md](notes/v1-results.md), [notes/v2-results.md](notes/v2-results.md).
 
 ## Limitations
 - Chat numbers are estimates from an export; system prompts and file contents are missing.
-- Mostly one run per task and condition, and runs vary a lot (task 2 baseline: 338k vs 662k). v4 has two runs per task; the second run was not scored.
+- Mostly one run per task and condition, and runs vary a lot (task 2 baseline: 338k vs 662k). v4 has two runs per task, and their scores differ by at most 1 point.
 - Cost figures were corrected on 2026-12-11: the logged cost is a running total per session, and the first version of the script added it up every turn. Token counts were not affected.
 - Some quality scores are provisional (scored by Claude); `results/quality.csv` marks which ones I reviewed. All v1 scores are still provisional; the rest were reviewed by me.
-- v4 is at the edge of my quality rule on task 3 (20 vs 22): its final memo keeps decisions right but is longer and harder to follow than the baseline, which opens with the goal.
+- v4 is at the edge of my quality rule on task 3 (20 vs 22 in both runs) and, in the second run, on task 4 (21 vs 23, because it missed English mistakes). On task 3, its final memo keeps decisions right but is longer and harder to follow than the baseline, which opens with the goal.
 - Compression can drop context (v1 lost that spring 2027 is my final semester; v2's memo prompt fixed this case).
 - Test isolation matters: global rules and project memory leaked into early test runs (one invented a resume bullet). Those runs were discarded and re-run isolated.
 - Daily-use rules can't route tools per request the way the test runner does, so real savings should be smaller than the test-set number.

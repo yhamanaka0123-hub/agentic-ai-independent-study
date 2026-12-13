@@ -21,7 +21,10 @@ chrome.storage.local.get(["chats", "events"]).then(({ chats = {}, events = [] })
   const list = Object.entries(chats);
   const count = (t) => events.filter((e) => e.type === t).length;
   const chains = new Set(list.map(([, c]) => c.chainId));
+  const latest = list.map(([, c]) => c).sort((a, b) => ((a.lastSeen || "") < (b.lastSeen || "") ? 1 : -1))[0];
   document.getElementById("stats").innerHTML =
+    (latest ? `最後に見たチャット：${Number(latest.turns) || 0}往復（${latest.turnsSource === "api" ? "正確" : "画面の分だけ・少なめかも"}）<br>` : "") +
+    (latest?.nextOfferAt ? `次の案内：${Number(latest.nextOfferAt)}往復から<br>` : "") +
     `記録したチャット：${list.length}<br>` +
     `案内：${count("offer")}　移った：${count("switch")}　続けた：${count("cancel")}<br>` +
     `送信失敗：${count("send_failed")}　Project提案：${count("project_suggest")}<br>` +

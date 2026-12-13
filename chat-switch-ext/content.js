@@ -5,6 +5,7 @@
 const THRESHOLD = 20;      // この往復数に達したら（その返事が終わった時点で）案内を出す
 const REASK_AFTER = 5;       // 「もう少し続ける」の後、さらにこの往復数で再度たずねる
 const CHAIN_SUGGEST = 5;     // 同じ流れがこの本数続いたらProject化を勧める
+const RECENT_MS = 24 * 3600 * 1000; // 最後のメッセージがこの時間内なら、開いただけでも案内を出す
 const PENDING_TTL_MS = 120000;   // 送信前の待ちはこれで捨てる
 const LINK_TTL_MS = 600000;      // 送信後、新しいチャットとつなぐまでの待ち
 const PROMPT = (title) =>
@@ -56,6 +57,7 @@ async function readConversation(id) {
         const byId = new Map((j.chat_messages || []).map((m) => [m.uuid, m]));
         let turns = 0;
         let cur = byId.get(j.current_leaf_message_uuid);
+        const lastAt = Date.parse(cur?.created_at || "") || 0;
         const seen = new Set();
         while (cur && !seen.has(cur.uuid)) {
           seen.add(cur.uuid);
@@ -63,7 +65,7 @@ async function readConversation(id) {
           cur = byId.get(cur.parent_message_uuid);
         }
         if (!byId.size) turns = 0;
-        return { turns, title: j.name || "", projectId: j.project_uuid || null, source: "api" };
+        return { turns, title: j.name || "", projectId: j.project_uuid || null, lastAt, source: "api" };
       }
     } catch (e) { /* 下の方法へ */ }
   }
@@ -111,6 +113,8 @@ function closeOffer() {
 }
 
 async function showOffer(id, info, chat) {
+  // 同じ案内がもう出ていれば、そのままにする
+  if (offer?.id === id && offer.info.turns === info.turns && document.getElementById("cs-offer")) return;
   const isNew = offer?.id !== id;
   offer = { id, info, chat };
   banner("cs-offer", `${info.turns}往復になりました。話の区切りがよければ、新しいチャットへ移れます`, [
@@ -193,10 +197,23 @@ async function maybeSuggestProject(id, chat, info) {
 let lastId = null;
 let wasStreaming = false;
 let lastCheck = 0;
+const active = new Set();    // 最近会話が進んだチャット（案内を出してよい）
+const baseline = new Map();  // このタブで最初に見たときの往復数（APIで数えたもの）
 
 async function check(id, replyEnded) {
+  if (replyEnded) active.add(id);
   const info = await readConversation(id);
   let chat = ((await store.get("chats")) || {})[id] || {};
+  if (info.source === "api") {
+    // 返事の終わりの合図を見逃しても、往復数が増えていれば会話が進んだと分かる
+    if (!baseline.has(id)) baseline.set(id, info.turns);
+    else if (info.turns > baseline.get(id)) active.add(id);
+    // スマホなど別の場所で進めた会話や、再読み込みした直後のタブでも案内を出す
+    if (now() - info.lastAt < RECENT_MS) active.add(id);
+  } else {
+    // 画面だけで数えると少なめに出るので、前の記録より減らさない
+    info.turns = Math.max(info.turns, (chat.turns || 0) + (replyEnded ? 1 : 0));
+  }
   const pending = await store.get("pending");
 
   // 案内から作ったチャットなら、前のチャットとつなぐ
@@ -224,9 +241,12 @@ async function check(id, replyEnded) {
 
   await maybeSuggestProject(id, chat, info);
 
-  const limit = chat.cancelledAtTurns ? chat.cancelledAtTurns + REASK_AFTER : THRESHOLD;
-  // 古い長い会話を開いただけでは動かさない。このタブで返事が終わったときだけ。
-  if (replyEnded && !chat.switchedAt && info.turns >= limit && !document.querySelector(sel.streaming)) {
+  // 「もう少し続ける」の後や、移った後に戻って続けたときは、そこからREASK_AFTER往復で再度たずねる
+  const last = Math.max(chat.cancelledAtTurns || 0, chat.switchedAt ? chat.turnsAtSwitch || 0 : 0);
+  const limit = last ? last + REASK_AFTER : THRESHOLD;
+  await updateChat(id, { nextOfferAt: limit });
+  // 古い長い会話を開いただけでは出さない。このタブで進んだか、24時間以内に進んだチャットだけ。
+  if (active.has(id) && info.turns >= limit && chatIdFromPath() === id && !document.querySelector(sel.streaming)) {
     await showOffer(id, info, chat);
   }
 }

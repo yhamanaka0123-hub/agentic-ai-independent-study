@@ -17,11 +17,45 @@ function download(name, text) {
 
 const stamp = () => new Date().toISOString().slice(0, 10);
 
+// 最後に見たチャットと同じ流れのチャットを、古い順にリンクで並べる（1本だけなら出さない）。
+// 題名は他の場所から来た文字なので、textContentで入れる。
+function showChain(list, currentId) {
+  const current = list.find(([id]) => id === currentId)?.[1];
+  if (!current?.chainId) return;
+  const flow = list
+    .filter(([, c]) => c.chainId === current.chainId)
+    .sort(([, a], [, b]) => (a.chainPos || 1) - (b.chainPos || 1)
+      || String(a.firstSeen || "").localeCompare(String(b.firstSeen || "")));
+  if (flow.length < 2) return;
+  const box = document.getElementById("chain");
+  const head = document.createElement("h2");
+  head.textContent = "この流れのチャット（古い順）";
+  box.append(head);
+  for (const [id, c] of flow) {
+    const row = document.createElement("div");
+    const a = document.createElement("a");
+    a.href = `https://claude.ai/chat/${encodeURIComponent(id)}`;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = `${c.chainPos || 1}. ${c.title || "（題名なし）"}`;
+    a.title = c.title || "";
+    row.append(a);
+    if (id === currentId) {
+      row.className = "current";
+      a.setAttribute("aria-current", "true");
+    }
+    box.append(row);
+  }
+  // 流れが長くても、今のチャットが見える位置から始める
+  const now = box.querySelector(".current");
+  box.scrollTop = now.offsetTop - box.offsetTop - box.clientHeight / 2;
+}
+
 chrome.storage.local.get(["chats", "events"]).then(({ chats = {}, events = [] }) => {
   const list = Object.entries(chats);
   const count = (t) => events.filter((e) => e.type === t).length;
   const chains = new Set(list.map(([, c]) => c.chainId));
-  const latest = list.map(([, c]) => c).sort((a, b) => ((a.lastSeen || "") < (b.lastSeen || "") ? 1 : -1))[0];
+  const [latestId, latest] = [...list].sort(([, a], [, b]) => ((a.lastSeen || "") < (b.lastSeen || "") ? 1 : -1))[0] || [];
   document.getElementById("stats").innerHTML =
     (latest ? `最後に見たチャット：${Number(latest.turns) || 0}往復（${latest.turnsSource === "api" ? "正確" : "画面の分だけ・少なめかも"}）<br>` : "") +
     (latest?.nextOfferAt ? `次の案内：${Number(latest.nextOfferAt)}往復から<br>` : "") +
@@ -29,6 +63,7 @@ chrome.storage.local.get(["chats", "events"]).then(({ chats = {}, events = [] })
     `案内：${count("offer")}　移った：${count("switch")}　続けた：${count("cancel")}<br>` +
     `送信失敗：${count("send_failed")}　Project提案：${count("project_suggest")}<br>` +
     `流れ（チェーン）の数：${chains.size}`;
+  showChain(list, latestId);
 
   document.getElementById("csv").onclick = () => {
     const withTitle = document.getElementById("withTitle").checked;

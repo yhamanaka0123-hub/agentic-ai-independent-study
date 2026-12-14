@@ -5,6 +5,9 @@
 const THRESHOLD = 20;      // この往復数に達したら（その返事が終わった時点で）案内を出す
 const REASK_AFTER = 5;       // 「もう少し続ける」の後、さらにこの往復数で再度たずねる
 const CHAIN_SUGGEST = 5;     // 同じ流れがこの本数続いたらProject化を勧める
+const JOIN_SUGGEST = 2;      // 同じ流れがこの本数続いたら、近いProjectに入れるか聞く
+const MATCH_MIN = 0.8;       // 入れ先の似ている度合いの下限（上げると案内が減り、まちがいも減る）
+const MATCH_SHARE = 0.75;    // 似ているチャットのうち、同じProjectにある割合の下限
 const RECENT_MS = 24 * 3600 * 1000; // 最後のメッセージがこの時間内なら、開いただけでも案内を出す
 const PENDING_TTL_MS = 120000;   // 送信前の待ちはこれで捨てる
 const LINK_TTL_MS = 600000;      // 送信後、新しいチャットとつなぐまでの待ち
@@ -176,15 +179,101 @@ async function handlePending(pending) {
   }
 }
 
-// --- Project化の提案 --------------------------------------------------------
+// --- Projectの提案 ----------------------------------------------------------
+// 題名が似ているチャットがどのProjectに入っているかを見て、入れ先を1つ選ぶ。
+// 自信がないときは null（まちがった提案を出すより、出さないほうがよい）。
+function words(text) {
+  const out = new Set();
+  const s = String(text || "").normalize("NFKC").toLowerCase();
+  for (const w of s.match(/[a-z0-9]{3,}/g) || []) out.add(w);
+  for (const run of s.match(/[\u4e00-\u9fff\u30a1-\u30fa\u30fc]{2,}/g) || []) {
+    for (let i = 0; i + 2 <= run.length; i++) out.add(run.slice(i, i + 2));
+  }
+  return out;
+}
+
+function pickProject(id, title, projects, list) {
+  const usable = new Map(projects.filter((p) => !p.archived_at && !p.is_starter_project).map((p) => [p.uuid, p]));
+  const docs = list.map((c) => ({ id: c.uuid, project: c.project_uuid, w: words(c.name) }));
+  const df = new Map();
+  for (const d of docs) for (const w of d.w) df.set(w, (df.get(w) || 0) + 1);
+  const weight = (w) => Math.log(Math.max(docs.length, 2) / (df.get(w) || 1)) ** 2; // めずらしい言葉ほど重い
+  const size = (ws) => Math.sqrt([...ws].reduce((a, w) => a + weight(w), 0)) || 1;
+  const mine = words(title);
+  const near = docs
+    .filter((d) => d.id !== id && usable.has(d.project))
+    .map((d) => {
+      let s = 0;
+      for (const w of mine) if (d.w.has(w)) s += weight(w);
+      return { project: d.project, s: s / size(mine) / size(d.w) };
+    })
+    .filter((x) => x.s > 0.1)
+    .sort((a, b) => b.s - a.s)
+    .slice(0, 7);
+  const votes = new Map();
+  let total = 0;
+  for (const x of near) { total += x.s; votes.set(x.project, (votes.get(x.project) || 0) + x.s); }
+  const best = [...votes].sort((a, b) => b[1] - a[1])[0];
+  return best && best[1] >= MATCH_MIN && best[1] / total >= MATCH_SHARE ? usable.get(best[0]) : null;
+}
+
+async function findProject(id, title) {
+  const org = (document.cookie.match(/lastActiveOrg=([^;]+)/) || [])[1];
+  if (!org) return null;
+  try {
+    const [projects, list] = await Promise.all(["projects", "chat_conversations"].map(async (name) => {
+      const r = await fetch(`/api/organizations/${org}/${name}`, { credentials: "include" });
+      if (!r.ok) throw new Error(`${name} ${r.status}`);
+      return r.json();
+    }));
+    return pickProject(id, title, projects, list);
+  } catch (e) {
+    console.debug("[chat-switch]", e);
+    return null;
+  }
+}
+
+const looked = new Set(); // このタブで入れ先を調べたチャット（一覧を何度も読まない）
+let projectBoxFor = null; // Projectの案内を出しているチャット
+
+// 案内の文。題名やProject名はHTMLとして扱わず、文字として入れる
+function projectBanner(id, text, buttons) {
+  projectBoxFor = id;
+  const { box, span } = banner("cs-project", "", buttons);
+  span.textContent = text;
+  box.style.top = "84px"; // 移動の案内（cs-offer）と重ならないようにする
+}
+
 async function maybeSuggestProject(id, chat, info) {
-  if (info.projectId || (chat.chainPos || 1) < CHAIN_SUGGEST) return;
+  const pos = chat.chainPos || 1;
+  if (info.projectId || pos < JOIN_SUGGEST) return;
   const suggested = (await store.get("suggested")) || {};
   if (suggested[chat.chainId]) return;
+  let project = null;
+  if (!looked.has(id)) {
+    looked.add(id);
+    project = await findProject(id, info.title);
+  }
+  if (!project && pos < CHAIN_SUGGEST) return;
+  if (chatIdFromPath() !== id) { looked.delete(id); return; } // 調べている間に別のチャットへ移った
   suggested[chat.chainId] = new Date().toISOString();
   await store.set("suggested", suggested);
-  await logEvent("project_suggest", { chatId: id, chainPos: chat.chainPos });
-  banner("cs-project", `この流れは${chat.chainPos}本目です。Projectにしませんか？`, [
+
+  if (project) {
+    await logEvent("join_suggest", { chatId: id, chainPos: pos });
+    projectBanner(id, `このチャット、「${project.name}」に入れませんか？`, [
+      ["入れる", async () => {
+        await logEvent("join_yes", { chatId: id });
+        projectBanner(id,
+          `画面上のチャット名を押す →「Add to project」→「${project.name}」を選ぶ。` +
+          "前のチャットも入れると、Projectの中から検索できます（拡張のアイコンから開けます）", [["閉じる", () => {}]]);
+      }],
+      ["入れない", () => logEvent("join_no", { chatId: id })],
+    ]);
+    return;
+  }
+  await logEvent("project_suggest", { chatId: id, chainPos: pos });
+  projectBanner(id, `この流れは${pos}本目です。Projectにしませんか？`, [
     ["Project作成画面を開く", async () => {
       await logEvent("project_open", { chatId: id });
       window.open("/projects/create", "_blank");
@@ -262,6 +351,10 @@ async function tick() {
 
   const id = chatIdFromPath();
   if (offer && offer.id !== id) closeOffer();
+  if (projectBoxFor && projectBoxFor !== id) {
+    document.getElementById("cs-project")?.remove();
+    projectBoxFor = null;
+  }
   if (!id) { lastId = null; return; }
   const streaming = !!document.querySelector(sel.streaming);
   const replyEnded = (wasStreaming || sawStreaming) && !streaming;

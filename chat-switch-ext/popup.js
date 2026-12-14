@@ -61,7 +61,7 @@ chrome.storage.local.get(["chats", "events"]).then(({ chats = {}, events = [] })
     (latest?.nextOfferAt ? `次の案内：${Number(latest.nextOfferAt)}往復から<br>` : "") +
     `記録したチャット：${list.length}<br>` +
     `案内：${count("offer")}　移った：${count("switch")}　続けた：${count("cancel")}<br>` +
-    `送信失敗：${count("send_failed")}　Project提案：${count("project_suggest")}<br>` +
+    `送信失敗：${count("send_failed")}　Project提案：${count("project_suggest") + count("join_suggest")}<br>` +
     `流れ（チェーン）の数：${chains.size}`;
   showChain(list, latestId);
 

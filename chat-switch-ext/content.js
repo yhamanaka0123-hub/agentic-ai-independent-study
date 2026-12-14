@@ -5,7 +5,8 @@
 const THRESHOLD = 20;      // この往復数に達したら（その返事が終わった時点で）案内を出す
 const REASK_AFTER = 5;       // 「もう少し続ける」の後、さらにこの往復数で再度たずねる
 const CHAIN_SUGGEST = 5;     // 同じ流れがこの本数続いたらProject化を勧める
-const JOIN_SUGGEST = 2;      // 同じ流れがこの本数続いたら、近いProjectに入れるか聞く
+const JOIN_TURNS = 1;        // この往復数から、近いProjectがあれば入れるか聞く
+const LIST_TTL_MS = 600000;  // 入れ先を調べるための一覧を読み直す間隔
 const MATCH_MIN = 0.8;       // 入れ先の似ている度合いの下限（上げると案内が減り、まちがいも減る）
 const MATCH_SHARE = 0.75;    // 似ているチャットのうち、同じProjectにある割合の下限
 const RECENT_MS = 24 * 3600 * 1000; // 最後のメッセージがこの時間内なら、開いただけでも案内を出す
@@ -217,15 +218,19 @@ function pickProject(id, title, projects, list) {
   return best && best[1] >= MATCH_MIN && best[1] / total >= MATCH_SHARE ? usable.get(best[0]) : null;
 }
 
+let lists = null; // { at, projects, list }（このタブの中だけ。保存しない）
+
 async function findProject(id, title) {
   const org = (document.cookie.match(/lastActiveOrg=([^;]+)/) || [])[1];
   if (!org) return null;
   try {
+    if (lists && now() - lists.at < LIST_TTL_MS) return pickProject(id, title, lists.projects, lists.list);
     const [projects, list] = await Promise.all(["projects", "chat_conversations"].map(async (name) => {
       const r = await fetch(`/api/organizations/${org}/${name}`, { credentials: "include" });
       if (!r.ok) throw new Error(`${name} ${r.status}`);
       return r.json();
     }));
+    lists = { at: now(), projects, list };
     return pickProject(id, title, projects, list);
   } catch (e) {
     console.debug("[chat-switch]", e);
@@ -233,7 +238,7 @@ async function findProject(id, title) {
   }
 }
 
-const looked = new Set(); // このタブで入れ先を調べたチャット（一覧を何度も読まない）
+const looked = new Map(); // このタブで入れ先を調べたチャット → そのときの題名（題名が変わったら調べ直す）
 let projectBoxFor = null; // Projectの案内を出しているチャット
 
 // 案内の文。題名やProject名はHTMLとして扱わず、文字として入れる
@@ -246,12 +251,13 @@ function projectBanner(id, text, buttons) {
 
 async function maybeSuggestProject(id, chat, info) {
   const pos = chat.chainPos || 1;
-  if (info.projectId || pos < JOIN_SUGGEST) return;
+  // 古いチャットを開いただけでは聞かない（最近進んだチャットだけ）
+  if (info.projectId || !active.has(id)) return;
   const suggested = (await store.get("suggested")) || {};
   if (suggested[chat.chainId]) return;
   let project = null;
-  if (!looked.has(id)) {
-    looked.add(id);
+  if (info.title && info.turns >= JOIN_TURNS && looked.get(id) !== info.title) {
+    looked.set(id, info.title);
     project = await findProject(id, info.title);
   }
   if (!project && pos < CHAIN_SUGGEST) return;
@@ -266,7 +272,7 @@ async function maybeSuggestProject(id, chat, info) {
         await logEvent("join_yes", { chatId: id });
         projectBanner(id,
           `画面上のチャット名を押す →「Add to project」→「${project.name}」を選ぶ。` +
-          "前のチャットも入れると、Projectの中から検索できます（拡張のアイコンから開けます）", [["閉じる", () => {}]]);
+          (pos > 1 ? "前のチャットも入れると、Projectの中から検索できます（拡張のアイコンから開けます）" : ""), [["閉じる", () => {}]]);
       }],
       ["入れない", () => logEvent("join_no", { chatId: id })],
     ]);

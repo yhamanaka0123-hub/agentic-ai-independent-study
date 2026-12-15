@@ -1,16 +1,16 @@
 // Run one scripted test task through Claude Code (headless) and record exact token usage.
-// Usage: node scripts/run_task.js tasks/task2-assignment-plan.json [baseline|v1|v2|v3|v4|v5|v6]
+// Usage: node scripts/run_task.js tasks/task2-assignment-plan.json [baseline|v1|v2|v3|v4|v5|v6|v7]
 // - Turn 1 gets the task's input files inlined; later turns continue the same session.
 // - baseline: Claude Code as I normally use it. v1: the rules in system/v1.js.
 // - Outputs (may contain private content) go to private/runs/<run-id>/.
 // - Token numbers only are appended to results/runs.csv (safe to commit).
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { spawnSync } = require('child_process');
-const systems = { v1: require('../system/v1'), v2: require('../system/v2'), v3: require('../system/v3'), v4: require('../system/v4'), v5: require('../system/v5'), v6: require('../system/v6') };
+const systems = { v1: require('../system/v1'), v2: require('../system/v2'), v3: require('../system/v3'), v4: require('../system/v4'), v5: require('../system/v5'), v6: require('../system/v6'), v7: require('../system/v7') };
 const sys = systems[process.argv[3]];
 
 const [taskFile, condition = 'baseline'] = process.argv.slice(2);
-if (!taskFile) { console.error('usage: node scripts/run_task.js <task.json> [baseline|v1|v2|v3|v4|v5|v6]'); process.exit(1); }
+if (!taskFile) { console.error('usage: node scripts/run_task.js <task.json> [baseline|v1|v2|v3|v4|v5|v6|v7]'); process.exit(1); }
 const root = path.resolve(__dirname, '..');
 const task = JSON.parse(fs.readFileSync(path.resolve(root, taskFile), 'utf8'));
 

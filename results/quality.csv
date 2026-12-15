@@ -4,11 +4,11 @@ task1b-interview-baseline-2026-11-25T18-56-16,4,5,5,5,4,23,Yuka: prep list / hir
 task2-assignment-plan-baseline-2026-11-25T18-27-53,4,5,5,5,4,23,Yuka: no real difference from v2 (agrees with Claude provisional)
 task3-continue-discussion-baseline-2026-11-25T18-30-45,4,5,4,5,4,22,Yuka: final summary claims it saved to memory (memory was off in tests)
 task4-quick-check-baseline-2026-11-25T19-00-25,4,5,5,5,4,23,Yuka: no real difference from v2 (agrees with Claude provisional)
-task1a-apply-v1-2026-11-25T19-04-44,4,5,4,5,3,21,provisional (Claude): same content; leaves [tools] placeholders in bullets
-task1b-interview-v1-2026-11-25T19-07-26,4,5,5,5,4,23,provisional (Claude): deep research kept; ties to submission
-task2-assignment-plan-v1-2026-11-25T19-10-35,4,5,5,5,4,23,provisional (Claude): same plan structure as baseline
-task3-continue-discussion-v1-2026-11-25T19-12-39,4,5,4,4,4,21,provisional (Claude): memo keeps decisions; asks whether user is enrolled in spring (lost that spring is final semester)
-task4-quick-check-v1-2026-11-25T19-04-03,4,5,5,5,4,23,provisional (Claude): same main fixes as baseline
+task1a-apply-v1-2026-11-25T19-04-44,4,5,4,5,3,21,Yuka: agreed, reviewed 2026-12-15; same content; leaves [tools] placeholders in bullets
+task1b-interview-v1-2026-11-25T19-07-26,4,5,5,5,4,23,Yuka: agreed, reviewed 2026-12-15; deep research kept; ties to submission
+task2-assignment-plan-v1-2026-11-25T19-10-35,4,5,5,5,4,23,Yuka: agreed, reviewed 2026-12-15; same plan structure as baseline
+task3-continue-discussion-v1-2026-11-25T19-12-39,4,5,4,4,4,21,Yuka: agreed, reviewed 2026-12-15; memo keeps decisions; asks whether user is enrolled in spring (lost that spring is final semester)
+task4-quick-check-v1-2026-11-25T19-04-03,4,5,5,5,4,23,Yuka: agreed, reviewed 2026-12-15; same main fixes as baseline
 task1a-apply-v2-2026-11-25T22-13-00,4,4,3,5,3,19,Yuka: drops pre-apply tips, gap summary and check-these-points list; harder to read; fewer flags on unverified phrases
 task1b-interview-v2-2026-11-25T22-15-06,4,4,5,5,4,22,Yuka: drops prep list / hiring process / deep-dive prep (fewer searches); Q1 Q4 Q5 and turn4 sharper
 task2-assignment-plan-v2-2026-11-25T22-18-22,4,5,5,5,4,23,Yuka: no real difference from baseline (agrees with Claude provisional)
@@ -29,3 +29,10 @@ task1b-interview-v4-2026-12-12T00-47-20,4,5,5,5,4,23,"Yuka: agreed. Second v4 ru
 task2-assignment-plan-v4-2026-12-12T00-50-30,4,5,5,5,4,23,"Yuka: agreed. Second v4 run; plan lists all required README items; does not say the deadline is unknown, which Yuka judged fine"
 task3-continue-discussion-v4-2026-12-12T00-52-01,4,4,4,5,3,20,"Yuka: agreed; same as the first run. Still long and harder to use than baseline; final memo leaves out a class that was already ruled out"
 task4-quick-check-v4-2026-12-12T00-54-33,4,4,5,5,3,21,"Yuka: agreed; missing English mistakes is the big problem here (one wrong phrase and one repeated word not fixed). First answer also opens with stray thinking notes. Catches a date that had already passed"
+task1a-apply-v7-2026-12-13T19-11-28,4,5,4,5,4,22,"scored by Claude, reviewed and confirmed by Yuka 2026-12-15; close to v4; nine items to check before sending"
+task1b-interview-v7-2026-12-13T19-13-53,4,5,5,5,4,23,"scored by Claude, reviewed and confirmed by Yuka 2026-12-15; covers four interview formats including case practice"
+task1b-interview-v7-2026-12-13T19-17-22,4,5,5,5,4,23,"scored by Claude, reviewed and confirmed by Yuka 2026-12-15; covers four interview formats including case practice; one-page sheet is long"
+task2-assignment-plan-v7-2026-12-13T19-13-11,4,5,5,5,4,23,"scored by Claude, reviewed and confirmed by Yuka 2026-12-15; all required README items present; skips a step when pointing to the next one"
+task3-continue-discussion-v7-2026-12-13T19-14-51,4,4,4,5,3,20,"scored by Claude, reviewed and confirmed by Yuka 2026-12-15; keeps decisions and suggestions apart; final memo leaves out dropped options and a draft"
+task4-quick-check-v7-2026-12-13T19-11-28,4,5,5,5,4,23,"scored by Claude, reviewed and confirmed by Yuka 2026-12-13; fixes the main English errors that v4 run 2 missed; no working notes"
+task4-quick-check-v7-2026-12-13T19-12-20,4,5,5,5,4,23,"scored by Claude, reviewed and confirmed by Yuka 2026-12-13; fixes the main English errors that v4 run 2 missed; rewrites some phrases that were not errors"

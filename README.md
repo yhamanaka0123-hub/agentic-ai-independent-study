@@ -1,10 +1,10 @@
 # Cutting My Own Claude Token Usage
 
-Applied Agentic AI Independent Study (Haas MBA, Fall B 2026, 1 unit). **Draft — updated 2026-12-12; final version due by 2026-12-16.**
+Applied Agentic AI Independent Study (Haas MBA, Fall B 2026, 1 unit). **Draft, updated 2026-12-15.**
 
 I use Claude chat and Claude Code heavily every day. This project measures where my tokens actually go, builds a small task-agnostic layer around Claude Code that removes the waste, and checks on a fixed test set that output quality holds.
 
-**Result so far:** across 5 test tasks, v2 cut tokens by **86%** (3.22M → 0.47M; API-equivalent cost -61%), but quality dropped on two tasks. v3 and v4 fixed those drops; v4 keeps tokens at **-84%** (0.51M, mean of two runs). v5 sends simple turns to a cheaper model and cut cost by about a further 20% (one run per task). Quality scores (reviewed by me): the other 4 tasks drop 1–2 points but still "keep quality" under my rule (total no more than 2 below baseline, no item down by more than 1; see `tasks/rubric.md`), while task 3 fails it (19 vs 22) because the cheaper model mixed up a decision in the final summary. So I did not adopt v5; daily use stays on v4.
+**Result so far:** across 5 test tasks, v2 cut tokens by **86%** (3.22M → 0.47M; API-equivalent cost -61%), but quality dropped on two tasks. v3 and v4 fixed those drops; v4 keeps tokens at **-84%** (0.51M, mean of two runs). v5 sends simple turns to a cheaper model and cut cost by about a further 20% (one run per task). Quality scores (reviewed by me): the other 4 tasks drop 1–2 points but still "keep quality" under my rule (total no more than 2 below baseline, no item down by more than 1; see `tasks/rubric.md`), while task 3 fails it (19 vs 22) because the cheaper model mixed up a decision in the final summary. So I did not adopt v5. On 2026-12-15 I adopted v7 (v4 plus three quality rules, below) for daily use.
 
 ## Starting point
 - **Chat (1,552 conversations, estimated):** about 98% of tokens are Claude re-reading earlier conversation. Conversations with 51+ turns are 8% of conversations but 90% of tokens.
@@ -31,10 +31,20 @@ Details: [notes/baseline-findings.md](notes/baseline-findings.md).
 
 `system/v5.js` adds one rule on top of v4: turns that follow a fixed procedure (summarize, list, table, format) go to Haiku, while compare, rewrite and judgment turns stay on the default model. It is a single regex rule, not a multi-agent orchestrator ([notes/v5-design.md](notes/v5-design.md)). **Not adopted:** it saved about 20% of cost, but on task 3 the cheaper model moved a decision from fall to spring in the final memo, and keeping decisions correct is the main quality goal here (one run per task).
 
+`system/v7.js` adds three rules to v4 for weak spots I found while grading: cover every likely interview format, check every sentence for English mistakes, and leave out working notes. **Adopted for daily use (2026-12-15):** it uses about 13% more tokens than v4 but is still -82% against the baseline, and its total score (111 of 125) is the closest to the baseline (113) of any version (see Evidence). `v6`, a shorter handoff memo, was tried on task 3 only: about 13% fewer tokens than v4 over two runs, but both answers missed a schedule conflict, so I dropped it.
+
 **Daily use:** the same rules are in `~/.claude/CLAUDE.md` for all my Claude Code sessions, plus a hook that suggests a handoff and a fresh session once a session's context passes ~120k tokens. Chat gets a personal-preferences text ([notes/chat-preferences.md](notes/chat-preferences.md)). Real usage is tracked weekly with `scripts/cc_usage.js` ([notes/daily-use-plan.md](notes/daily-use-plan.md)).
 
-- In chat, replies got lighter after the Nov 25 change (~69k → ~53k estimated tokens per reply), but the share of replies past turn 51 barely moved (38% → 36%), because I keep continuing the same chat.
-- `chat-switch-ext/` is a small Chrome extension for myself that offers a new chat after 20 turns and carries the context over (confirmed working Dec 9).
+- Chat, before and after (Dec 15 export, estimated, per reply; I compare per reply, not per day, because how much I used chat changed a lot between periods):
+
+  | Period | Est. tokens per reply | Replies whose context passed 50k |
+  |---|---|---|
+  | Before Nov 25 (all; last 30 days) | 69k; 76k | 43%; 39% |
+  | Nov 25–Dec 8 (rules only) | 50k | 26% |
+  | Dec 9–15 (rules + Chrome extension) | 47k | 29% |
+
+  Replies got lighter after the rules, but the extension added little on top. The "before" level depends on the window: the 21 days before Nov 25 were already at 49k and 24%. The extension offered a new chat 51 times by Dec 15, and I moved 17 times. Most of the other times I was in the middle of something and wanted to keep going, which fits the switching test: a fixed turn count often lands mid-task. A better trigger would be a natural break (a task finished or the topic changed), not a number of turns; I have not built that. It also made 2 project suggestions.
+- `chat-switch-ext/` is a small Chrome extension for myself (see [Chrome extension](#chrome-extension) below).
 - In Claude Code, a PreCompact hook (`daily-use/precompact-keep.js`) tells the summary what it must keep.
 - Job-fit questions take the most back-and-forth (median 12 turns), so my best answer format is a reusable skill (`daily-use/skills/job-fit/`).
 - The files I install into `~/.claude` are kept in `daily-use/`.
@@ -53,6 +63,18 @@ v4 was run twice, with similar totals (520k and 491k; -84% and -85%). The table 
 
 With v2, API-equivalent cost fell 61% (v4: 56%; less than tokens, because removed tokens were mostly cheap cache reads). Per-turn data: `results/runs.csv`; scores: `results/quality.csv`; write-ups: [notes/v1-results.md](notes/v1-results.md), [notes/v2-results.md](notes/v2-results.md).
 
+### v7: fixing v4's weak spots
+| Task | v4 tokens (mean of 2) | v7 tokens | v4 quality (run 1, run 2) | v7 quality |
+|---|---|---|---|---|
+| 1a | 91k | 99k | 22, 22 | 22 |
+| 1b | 208k | 249k (2 runs) | 22, 23 | 23, 23 |
+| 2 | 62k | 66k | 22, 23 | 23 |
+| 3 | 134k | 143k | 20, 20 | 20 |
+| 4 | 11k | 16k (2 runs) | 22, 21 | 23, 23 |
+| **Total** | 506k | 572k (-82% vs baseline) | | |
+
+I reviewed all the v7 scores. The clearest gain is on task 4, where v7 corrected English mistakes that v4 missed. But I wrote the rules after seeing v4's answers to these same tasks, and scores move by a point or two between runs of the same version, so this does not show that v7 is better in general. I adopted it anyway: missing English mistakes is the costliest failure in my real use (applications and emails), and the extra tokens are small next to what the rules save.
+
 ### Does it matter when I switch to a new chat?
 In daily use, summaries seemed worse when I moved to a new chat in the middle of something. I ran a small test on 2026-12-12 with two made-up conversations. Each was cut once at a clean break and once mid-task, and the same four follow-up questions were asked with either the full conversation or only a Haiku memo (two memos per cut, 12 runs in total).
 
@@ -61,28 +83,60 @@ In daily use, summaries seemed worse when I moved to a new chat in the middle of
 | Clean break | -1.75 | 4 of 4 |
 | Mid-task | -3.75 | 0 of 4 |
 
-This suggests finishing the current piece of work before switching. The conversations were too short to save any tokens, so this test only compares quality.
+This suggests finishing the current piece of work before switching. The conversations were too short to save any tokens, so this test only compares quality. My own impression from using the extension is the same: moving at a good stopping point works much better.
+
+### Chrome extension
+Long chats are where most of my chat tokens go, so `chat-switch-ext/` (version 0.2.5) works on that directly. Each feature came from a problem I hit while using it:
+
+| What I noticed | What the extension does now |
+|---|---|
+| Moving automatically at 20 turns cut me off mid-task | Asks first: move now, or keep going and be asked again 5 turns later |
+| The prompt did not appear in some long chats | Also checks chats continued on my phone or after a reload |
+| Split chats are hard to find again | Lists the earlier and later chats of the same thread as links |
+| Related chats pile up outside projects | Suggests one existing project when similar chats are already there |
+
+The project suggestion compares chat titles. I tested it on 341 of my chats that are already in a project, leaving each one out in turn:
+
+| Method | Suggestions made | Correct |
+|---|---|---|
+| Match the project's name | 50 | 10 (20%) |
+| Match the titles of chats in each project (used) | 34 | 29 (85%) |
+
+It stays silent for about 90% of those chats, which I prefer to wrong suggestions. On chats outside projects it would suggest one for 47 of 1,326, and about 10 of those looked wrong from the title (judged by Claude). Counting long katakana words as one word did not help (30 of 36 correct, and it lost many good suggestions on outside chats), so I kept the simpler version. The cut-offs were chosen on the same chats, so real accuracy may be lower. Adding the chat to the project is still done by hand.
+
+## Reflection
+**Most useful:** finding out what uses the most tokens. About 98% of my chat tokens (estimated) and 97% of my Claude Code tokens went to Claude re-reading earlier context, not to new questions and answers. Just 8% of my chats, the ones with 51 or more turns, used 90% of the chat tokens. That pointed to everything I built afterwards.
+
+**What I will keep doing:** moving to a new chat at a good stopping point, and putting chats in a project when I want to fix which sources Claude draws on. The extension I built makes both easier.
+
+**What did not work:** three things.
+1. **Cutting too much lowered quality.** v2 saved the most tokens but scored 3 points lower on two tasks, so v3 and v4 put some of the detail back.
+2. **A cheaper model got a decision wrong.** v5 cut cost by about 20%, but it changed a decision in a final summary, so I did not adopt it.
+3. **Moving to a new chat automatically cut me off mid-task.** The first version of the extension moved at 20 turns whether or not I was done. Now it asks first.
 
 ## Limitations
 - Chat numbers are estimates from an export; system prompts and file contents are missing.
+- The chat periods are not controlled: Dec 9–15 is only 7 days, falls in the busy end of the semester, and the work I did in chat differs between periods.
 - Mostly one run per task and condition, and runs vary a lot (task 2 baseline: 338k vs 662k). v4 has two runs per task, and their scores differ by at most 1 point.
 - Cost figures were corrected on 2026-12-11: the logged cost is a running total per session, and the first version of the script added it up every turn. Token counts were not affected.
-- Some quality scores are provisional (scored by Claude); `results/quality.csv` marks which ones I reviewed. All v1 scores are still provisional; the rest were reviewed by me.
+- Claude scored every answer first with `tasks/rubric.md`, and I reviewed all of the scores; `results/quality.csv` notes each review.
 - v4 is at the edge of my quality rule on task 3 (20 vs 22 in both runs) and, in the second run, on task 4 (21 vs 23, because it missed English mistakes). On task 3, its final memo keeps decisions right but is longer and harder to follow than the baseline, which opens with the goal.
 - Compression can drop context (v1 lost that spring 2027 is my final semester; v2's memo prompt fixed this case).
 - Test isolation matters: global rules and project memory leaked into early test runs (one invented a resume bullet). Those runs were discarded and re-run isolated.
 - Daily-use rules can't route tools per request the way the test runner does, so real savings should be smaller than the test-set number.
 - Tested in headless Claude Code with scripted turns, not my live interactive use; chat itself can't be changed this way.
-- On Dec 10 I also lowered Claude Code's auto-compact threshold to 400k tokens for all models. Real usage from that date mixes the effect of v4 with the effect of this setting, so I can't separate them.
+- On Dec 10 I also changed Claude Code's auto-compact threshold to 400k tokens for all models. On Dec 13 I found it at 150k, where long sessions kept stopping to compact, and set it back to 400k; I don't know when it had changed. Real usage from Dec 10 mixes the effect of v4 with the effect of this setting, so I can't separate them.
 - The Chrome extension has only been in use since Dec 9, so there are only a few days of real use to judge it by.
 - The switching test is small: two made-up conversations, two memos per cut, scored by Claude knowing which condition was which (I reviewed two of the 12 scores). It tests a Haiku memo, not the Chrome extension, which makes no memo and asks the new chat to search the old one. Its inputs and outputs are not in the repository.
+- v7 has one run on tasks 1a, 2 and 3, and two on tasks 1b and 4. Its rules were written for these tasks.
+- The extension reads claude.ai's own unofficial web API, so it can break when the site changes, and it only works in Chrome on a computer.
 - Five task types from one person's usage.
 
 ## How to run
 Requires Node.js and Claude Code logged in with a subscription.
 ```bash
 node scripts/run_task.js tasks/task2-assignment-plan.json baseline
-node scripts/run_task.js tasks/task2-assignment-plan.json v4   # or v1, v2, v3, v5
+node scripts/run_task.js tasks/task2-assignment-plan.json v4   # or v1, v2, v3, v5, v7
 node scripts/compare.js
 ```
 Task inputs live in `private/` (personal data, not in the repository). `scripts/chat_estimate.js` estimates tokens from a claude.ai export.

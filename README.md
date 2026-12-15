@@ -1,6 +1,6 @@
 # Cutting My Own Claude Token Usage
 
-Applied Agentic AI Independent Study (Haas MBA, Fall B 2026, 1 unit). **Draft, updated 2026-12-15.**
+Applied Agentic AI Independent Study (Haas MBA, Fall B 2026, 1 unit). **Draft, updated 2026-12-15.** Two-page summary: [notes/delivery-note.md](notes/delivery-note.md).
 
 I use Claude chat and Claude Code heavily every day. This project measures where my tokens actually go, builds a small task-agnostic layer around Claude Code that removes the waste, and checks on a fixed test set that output quality holds.
 
@@ -44,6 +44,7 @@ Details: [notes/baseline-findings.md](notes/baseline-findings.md).
   | Dec 9–15 (rules + Chrome extension) | 47k | 29% |
 
   Replies got lighter after the rules, but the extension added little on top. The "before" level depends on the window: the 21 days before Nov 25 were already at 49k and 24%. The extension offered a new chat 51 times by Dec 15, and I moved 17 times. Most of the other times I was in the middle of something and wanted to keep going, which fits the switching test: a fixed turn count often lands mid-task. A better trigger would be a natural break (a task finished or the topic changed), not a number of turns; I have not built that. It also made 2 project suggestions.
+- Claude Code, before and after (exact, from local logs with `node scripts/cc_usage.js --split 2026-11-25`): tokens per model call fell from 290k to 169k (-42%), and per session from 38.9M to 13.6M. Sessions with 100+ calls went from 4 of 8 to 5 of 31. Part of the per-session drop is the hook moving me to fresh sessions, and the Nov 23 week includes one-call setup checks; the task mix also differs.
 - `chat-switch-ext/` is a small Chrome extension for myself (see [Chrome extension](#chrome-extension) below).
 - In Claude Code, a PreCompact hook (`daily-use/precompact-keep.js`) tells the summary what it must keep.
 - Job-fit questions take the most back-and-forth (median 12 turns), so my best answer format is a reusable skill (`daily-use/skills/job-fit/`).
@@ -86,23 +87,24 @@ In daily use, summaries seemed worse when I moved to a new chat in the middle of
 This suggests finishing the current piece of work before switching. The conversations were too short to save any tokens, so this test only compares quality. My own impression from using the extension is the same: moving at a good stopping point works much better.
 
 ### Chrome extension
-Long chats are where most of my chat tokens go, so `chat-switch-ext/` (version 0.2.5) works on that directly. Each feature came from a problem I hit while using it:
+Long chats are where most of my chat tokens go, so `chat-switch-ext/` (version 0.2.7) works on that directly. Each feature came from a problem I hit while using it:
 
 | What I noticed | What the extension does now |
 |---|---|
 | Moving automatically at 20 turns cut me off mid-task | Asks first: move now, or keep going and be asked again 5 turns later |
 | The prompt did not appear in some long chats | Also checks chats continued on my phone or after a reload |
 | Split chats are hard to find again | Lists the earlier and later chats of the same thread as links |
-| Related chats pile up outside projects | Suggests one existing project when similar chats are already there |
+| Related chats pile up outside projects | Suggests one existing project when similar chats are already there, and moves the chat there in one click |
 
-The project suggestion compares chat titles. I tested it on 341 of my chats that are already in a project, leaving each one out in turn:
+The project suggestion compares chat titles. I tested it on my chats that are already in a project, leaving each one out in turn. The first, strict cut-offs made only 2 suggestions in a week of real use, so on 2026-12-15 I tested 18 settings and loosened them; a wrong suggestion costs only one click to close.
 
 | Method | Suggestions made | Correct |
 |---|---|---|
-| Match the project's name | 50 | 10 (20%) |
-| Match the titles of chats in each project (used) | 34 | 29 (85%) |
+| Match the project's name (12-13, 341 chats) | 50 | 10 (20%) |
+| Match chat titles, strict cut-offs (12-13, 341 chats) | 34 | 29 (85%) |
+| Match chat titles, looser cut-offs (12-15, 343 chats, used) | 91 | 70 (77%) |
 
-It stays silent for about 90% of those chats, which I prefer to wrong suggestions. On chats outside projects it would suggest one for 47 of 1,326, and about 10 of those looked wrong from the title (judged by Claude). Counting long katakana words as one word did not help (30 of 36 correct, and it lost many good suggestions on outside chats), so I kept the simpler version. The cut-offs were chosen on the same chats, so real accuracy may be lower. Adding the chat to the project is still done by hand.
+With the looser cut-offs (MATCH_MIN 0.4, MATCH_SHARE 0.6) it stays silent for about 73% of those chats. On chats outside projects it would suggest one for 178 of 1,341, up from 47 of 1,326. Looser settings than this dropped accuracy to about 55–60%. Counting long katakana words as one word did not help (30 of 36 correct, and it lost many good suggestions on outside chats), so I kept the simpler version. The cut-offs were chosen on the same chats, so real accuracy may be lower. Since 0.2.7, clicking "Add" moves the chat into the project (the same request claude.ai uses for "Add to project"); if that fails, it shows the manual steps.
 
 ## Reflection
 **Most useful:** finding out what uses the most tokens. About 98% of my chat tokens (estimated) and 97% of my Claude Code tokens went to Claude re-reading earlier context, not to new questions and answers. Just 8% of my chats, the ones with 51 or more turns, used 90% of the chat tokens. That pointed to everything I built afterwards.

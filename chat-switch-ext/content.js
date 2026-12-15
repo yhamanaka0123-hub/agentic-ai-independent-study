@@ -7,8 +7,8 @@ const REASK_AFTER = 5;       // 「もう少し続ける」の後、さらにこ
 const CHAIN_SUGGEST = 5;     // 同じ流れがこの本数続いたらProject化を勧める
 const JOIN_TURNS = 1;        // この往復数から、近いProjectがあれば入れるか聞く
 const LIST_TTL_MS = 600000;  // 入れ先を調べるための一覧を読み直す間隔
-const MATCH_MIN = 0.8;       // 入れ先の似ている度合いの下限（上げると案内が減り、まちがいも減る）
-const MATCH_SHARE = 0.75;    // 似ているチャットのうち、同じProjectにある割合の下限
+const MATCH_MIN = 0.4;       // 入れ先の似ている度合いの下限（上げると案内が減り、まちがいも減る）
+const MATCH_SHARE = 0.6;     // 似ているチャットのうち、同じProjectにある割合の下限
 const RECENT_MS = 24 * 3600 * 1000; // 最後のメッセージがこの時間内なら、開いただけでも案内を出す
 const PENDING_TTL_MS = 120000;   // 送信前の待ちはこれで捨てる
 const LINK_TTL_MS = 600000;      // 送信後、新しいチャットとつなぐまでの待ち
@@ -249,6 +249,26 @@ function projectBanner(id, text, buttons) {
   box.style.top = "84px"; // 移動の案内（cs-offer）と重ならないようにする
 }
 
+// 「入れる」を押したときだけ、claude.ai自身の「Add to project」と同じ通信でチャットを移す
+async function moveToProject(id, projectId) {
+  const org = (document.cookie.match(/lastActiveOrg=([^;]+)/) || [])[1];
+  if (!org) return false;
+  try {
+    const r = await fetch(`/api/organizations/${org}/chat_conversations/move_many`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ conversation_uuids: [id], project_uuid: projectId }),
+    });
+    if (!r.ok) return false;
+    const res = await r.json().catch(() => ({}));
+    return !(res.failed && res.failed.length);
+  } catch (e) {
+    console.debug("[chat-switch]", e);
+    return false;
+  }
+}
+
 async function maybeSuggestProject(id, chat, info) {
   const pos = chat.chainPos || 1;
   // 古いチャットを開いただけでは聞かない（最近進んだチャットだけ）
@@ -270,9 +290,19 @@ async function maybeSuggestProject(id, chat, info) {
     projectBanner(id, `このチャット、「${project.name}」に入れませんか？`, [
       ["入れる", async () => {
         await logEvent("join_yes", { chatId: id });
-        projectBanner(id,
-          `画面上のチャット名を押す →「Add to project」→「${project.name}」を選ぶ。` +
-          (pos > 1 ? "前のチャットも入れると、Projectの中から検索できます（拡張のアイコンから開けます）" : ""), [["閉じる", () => {}]]);
+        const later = pos > 1 ? "前のチャットも入れると、Projectの中から検索できます（拡張のアイコンから開けます）" : "";
+        if (await moveToProject(id, project.uuid)) {
+          await logEvent("join_moved", { chatId: id });
+          projectBanner(id, `「${project.name}」に入れました。${later}`, [
+            ["表示を更新", () => location.reload()],
+            ["閉じる", () => {}],
+          ]);
+        } else {
+          await logEvent("join_move_failed", { chatId: id });
+          projectBanner(id,
+            `自動で入れられませんでした。画面上のチャット名を押す →「Add to project」→「${project.name}」を選ぶ。${later}`,
+            [["閉じる", () => {}]]);
+        }
       }],
       ["入れない", () => logEvent("join_no", { chatId: id })],
     ]);

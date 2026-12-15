@@ -1,9 +1,21 @@
-# Delivery Note
+# Delivery Note (two-page summary)
 
-**Draft, 2026-12-15.**
+**Draft, 2026-12-15.** This is the short version. The [README](../README.md) has the full results, every version and all limitations.
 
 ## What this is
-A small layer around Claude Code that cuts the tokens I spend without lowering the quality of the answers, plus the test set I used to check it. Start with the [README](../README.md) for the full results and limitations.
+A small layer around Claude Code that cuts the tokens I spend without lowering the quality of the answers, plus the test set I used to check it.
+
+## Starting point
+About 98% of my chat tokens (estimated, 1,552 conversations) and 97% of my Claude Code tokens (exact, 10 sessions) went to Claude re-reading earlier context, not to new questions and answers. Chats with 51+ turns were 8% of chats but 90% of tokens. In the test set, every call also re-read ~34k tokens of tool definitions, and "summarize at the end" turns triggered extra calls that each re-read the whole context.
+
+## MBA 290T knowledge used
+- **Agent tools:** tool definitions are part of the prompt on every call, so loading fewer tools is a direct saving.
+- **LLM behavior:** context is re-sent each turn, so long histories and extra tool calls multiply cost.
+- **Evaluation:** fixed scripted tasks, a 5-item rubric, and a short control task so the system can't win by only helping long tasks.
+- **Workflow design:** handoff memos instead of whole conversations, and matching each request to the setup it needs.
+
+## What is new
+Rules applied around every Claude Code request: load only the tools a request needs, answer in chat instead of saving files, and turn long pasted history into a short memo. Later versions added back what grading showed was lost, and v7 adds three quality rules (interview formats, a full English check, no working notes). The same rules run in my daily Claude Code setup, with a hook that suggests a fresh session when context grows. For chat, a Chrome extension offers a new chat after 20 turns and suggests a matching project.
 
 ## What is delivered
 | Item | Where |
@@ -21,9 +33,9 @@ On the five test tasks, v4 used 84% fewer tokens than the baseline (mean of two 
 
 I also ran a small test of when to move to a new chat, using two made-up conversations. A memo made at a clean break scored 1.75 points below the full conversation on average (out of 25); a memo made mid-task scored 3.75 below. This suggests finishing the current piece of work before switching.
 
-In my real chat use (estimated from a Dec 15 export, per reply), replies got lighter after the Nov 25 rules (76k in the 30 days before → 50k), and the Chrome extension added little on top (47k from Dec 9). The result depends on which "before" window I use: the 21 days before Nov 25 were already at 49k.
+In my real chat use (estimated from a Dec 15 export, per reply), replies got lighter after the Nov 25 rules (76k in the 30 days before → 50k), and the Chrome extension added little on top (47k from Dec 9). The result depends on which "before" window I use: the 21 days before Nov 25 were already at 49k. In my real Claude Code use (exact), tokens per model call fell 42% after Nov 25 (290k → 169k).
 
-The Chrome extension's project suggestion was right for 29 of the 34 chats where it made one, out of 341 of my chats already in a project. It made no suggestion for the rest.
+The Chrome extension's project suggestion was right for 70 of the 91 chats where it made one (77%), out of 343 of my chats already in a project. I loosened its cut-offs on Dec 15 because the first, stricter ones (29 of 34 right) made only 2 suggestions in a week. Since Dec 15, one click moves the chat into the suggested project.
 
 ## How to check it
 1. Run `node scripts/compare.js` for the baseline, v1 and v2 totals. Per-turn data for v4, v5 and v7 is in `results/runs.csv`.
@@ -34,7 +46,7 @@ The Chrome extension's project suggestion was right for 29 of the 34 chats where
 | Data | Source | Exact or estimated | In the repository |
 |---|---|---|---|
 | Chat usage | My claude.ai exports (Nov 25 and Dec 15) | Estimated | Totals only |
-| Claude Code usage | Local logs of 10 sessions, read by `scripts/cc_usage.js` | Exact | Totals only |
+| Claude Code usage | Local logs (10 sessions for the baseline; 39 before and after Nov 25), read by `scripts/cc_usage.js` | Exact | Totals only |
 | Test runs | Five tasks run with `scripts/run_task.js` | Exact | `results/runs.csv` |
 | Quality scores | Scored by Claude, then reviewed by me | Judgment, using `tasks/rubric.md` | `results/quality.csv` |
 | Project suggestion test | Titles of my own chats, read in my browser | Exact counts | Totals only |

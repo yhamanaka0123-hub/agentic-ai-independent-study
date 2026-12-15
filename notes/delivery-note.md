@@ -29,7 +29,7 @@ Rules applied around every Claude Code request: load only the tools a request ne
 | Findings and write-ups for each version | `notes/` |
 
 ## Main result
-On the five test tasks, v4 used 84% fewer tokens than the baseline (mean of two runs) and cost 56% less at API prices. In both runs, every task scored within 2 points of the baseline out of 25, which meets my rule for keeping quality. v5 was about 20% cheaper than v4, but it mixed up a decision in one task's final summary, so I did not adopt it. v7 adds three rules for v4's weak spots, mainly missed English mistakes. It uses about 13% more tokens than v4 (-82% against the baseline) but scored closest to the baseline (111 vs 113 of 125), so v7 is the one I use.
+On the five test tasks, v7, the version I use, spent 82% fewer tokens than the baseline (3,221k → 572k) and cost 50% less at API prices. Its quality was 111 of 125 against the baseline's 113: four tasks scored the same, and the task that resumes a long discussion lost 2 points because its short memo left out dropped options and a draft. v7 is v4 plus three rules for v4's weak spots, mainly missed English mistakes; v4 itself was -84% tokens and -56% cost but scored lower (108.5). v5 was about 20% cheaper than v4, but it mixed up a decision in one task's final summary, so I did not adopt it. Every version from v1 on cut tokens by 82–86%, so I chose between them on quality.
 
 I also ran a small test of when to move to a new chat, using two made-up conversations. A memo made at a clean break scored 1.75 points below the full conversation on average (out of 25); a memo made mid-task scored 3.75 below. This suggests finishing the current piece of work before switching.
 

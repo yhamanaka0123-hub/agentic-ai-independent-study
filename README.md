@@ -39,7 +39,7 @@ Details: [notes/baseline-findings.md](notes/baseline-findings.md).
 
 `system/v5.js` adds one rule on top of v4: turns that follow a fixed procedure (summarize, list, table, format) go to Haiku, while compare, rewrite and judgment turns stay on the default model. It is a single regex rule, not a multi-agent orchestrator ([notes/v5-design.md](notes/v5-design.md)). **Not adopted:** it saved about 20% of cost against v4 (one run per task), but on task 3 the cheaper model moved a decision from fall to spring in the final memo, and keeping decisions correct is the main quality goal here.
 
-`system/v7.js` adds three rules to v4 for weak spots I found while grading: cover every likely interview format, check every sentence for English mistakes, and leave out working notes. **Adopted for daily use (2026-12-15):** it uses about 13% more tokens than v4 but is still -82% against the baseline (cost -50%), and its total score (111 of 125) is the closest to the baseline (113) of any version (see Evidence). `v6`, a shorter handoff memo, was tried on task 3 only: about 13% fewer tokens than v4 over two runs, but both answers missed a schedule conflict, so I dropped it.
+`system/v7.js` adds three rules to v4 for weak spots I found while grading: cover every likely interview format, check every sentence for English mistakes, and leave out working notes. **Adopted for daily use (2026-12-15):** it uses about 13% more tokens than v4 but is still -82% against the baseline (cost -50%), and its total score (111 of 125) is the closest to the baseline (113) of any version run on all five tasks (see Evidence). `v6`, a shorter handoff memo, was tried on task 3 only: about 13% fewer tokens than v4 over two runs, but both answers missed a schedule conflict, so I dropped it.
 
 **Daily use:** the same rules are in `~/.claude/CLAUDE.md` for all my Claude Code sessions, plus a hook that suggests a handoff and a fresh session once a session's context passes ~120k tokens. Chat gets a personal-preferences text ([notes/chat-preferences.md](notes/chat-preferences.md)). Real usage is tracked weekly with `scripts/cc_usage.js` ([notes/daily-use-plan.md](notes/daily-use-plan.md)).
 
@@ -51,7 +51,7 @@ Details: [notes/baseline-findings.md](notes/baseline-findings.md).
   | Nov 25–Dec 8 (rules only) | 50k | 26% |
   | Dec 9–15 (rules + Chrome extension) | 47k | 29% |
 
-  Replies got lighter after the rules, but the extension added little on top. The "before" level depends on the window: the 21 days before Nov 25 were already at 49k and 24%. The extension offered a new chat 51 times by Dec 15, and I moved 17 times. Most of the other times I was in the middle of something and wanted to keep going, which fits the switching test: a fixed turn count often lands mid-task. A better trigger would be a natural break (a task finished or the topic changed), not a number of turns; I have not built that. The project suggestion, with its first strict cut-offs, appeared only twice in real use.
+  Replies used fewer tokens after the rules, but the extension added little on top. The "before" level depends on the window: the 21 days before Nov 25 were already at 49k and 24%. The extension offered a new chat 51 times by Dec 15, and I moved 17 times. Most of the other times I was in the middle of something and wanted to keep going, which fits the switching test: a fixed turn count often lands mid-task. A better trigger would be a natural break (a task finished or the topic changed), not a number of turns; I have not built that. The project suggestion, with its first strict cut-offs, appeared only twice in real use.
 - Claude Code, before and after (exact, from local logs with `node scripts/cc_usage.js --split 2026-11-25`): tokens per model call fell from 290k to 169k (-42%), and per session from 38.9M to 13.6M. Sessions with 100+ calls went from 4 of 8 (before Nov 25) to 5 of 31 (after). Part of the per-session drop is the hook moving me to fresh sessions, and the Nov 23 week includes one-call setup checks; the task mix also differs.
 - `chat-switch-ext/` is a small Chrome extension for myself (see [Chrome extension](#chrome-extension) below).
 - In Claude Code, a PreCompact hook (`daily-use/precompact-keep.js`) tells the summary what it must keep.
@@ -130,7 +130,7 @@ With the looser cut-offs (MATCH_MIN 0.4, MATCH_SHARE 0.6) it stays silent for ab
 ## Reflection
 **Most useful:** finding out what uses the most tokens. About 98% of my chat tokens (estimated) and 97% of my Claude Code tokens went to Claude re-reading earlier context, not to new questions and answers. Just 8% of my chats, the ones with 51 or more turns, used 90% of the chat tokens. That pointed to everything I built afterwards.
 
-**What I will keep doing:** moving to a new chat at a good stopping point, and putting chats in a project when I want to fix which sources Claude draws on. The extension I built makes both easier.
+**What I will keep doing:** moving to a new chat at a good stopping point, and putting chats in a project when I want to control which sources Claude draws on. The extension I built makes both easier.
 
 **What did not work:** three things.
 1. **Cutting too much lowered quality.** v2 saved the most tokens but scored 3 points lower on two tasks, so v3 and v4 put some of the detail back.

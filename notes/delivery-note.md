@@ -15,7 +15,7 @@ About 98% of my chat tokens (estimated, 1,552 conversations) and 97% of my Claud
 - **Workflow design:** handoff memos instead of whole conversations, and matching each request to the setup it needs.
 
 ## What is new
-Three rules run around every Claude Code request: load only the tools a request needs, answer in chat instead of saving files, and turn long pasted history into a short memo. Later versions added back what grading showed was lost, and v7 added three quality rules (interview formats, a full English check, no working notes). The same rules run in my daily Claude Code setup, with a hook that suggests a fresh session when context grows. For chat, a Chrome extension offers a new chat after 20 turns and suggests a matching project.
+Three rules run around every Claude Code request: load only the tools a request needs, answer in chat instead of saving files, and turn long pasted history into a short memo. Later versions added back what grading showed was lost, and v7 added three quality rules (interview formats, a full English check, no working notes). The same rules run in my daily Claude Code setup, with a hook that suggests a fresh session when context grows. For chat, a Chrome extension offers a new chat at a break from 20 turns (by 25 at the latest) and suggests a matching project.
 
 ## What is delivered
 | Item | Where |
@@ -25,7 +25,7 @@ Three rules run around every Claude Code request: load only the tools a request 
 | Scripts to run the tests and measure usage | `scripts/` |
 | Token, cost and quality data | `results/` |
 | Rules, hooks and the job-fit skill I use daily | `daily-use/` |
-| Chrome extension that offers a new chat after 20 turns, links the split chats, and suggests a matching project | `chat-switch-ext/` |
+| Chrome extension that offers a new chat at a break from 20 turns, links the split chats, and suggests a matching project | `chat-switch-ext/` |
 | Findings and write-ups for each version | `notes/` |
 | Hours log (46.75 hours) | Google Sheet, shared separately |
 

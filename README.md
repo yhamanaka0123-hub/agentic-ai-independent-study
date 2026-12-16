@@ -159,7 +159,7 @@ With the looser cut-offs (MATCH_MIN 0.4, MATCH_SHARE 0.6) it stays silent for ab
 Requires Node.js and Claude Code logged in with a subscription.
 ```bash
 node scripts/run_task.js tasks/task2-assignment-plan.json baseline
-node scripts/run_task.js tasks/task2-assignment-plan.json v4   # or v1, v2, v3, v5, v7
+node scripts/run_task.js tasks/task2-assignment-plan.json v4   # or v1, v2, v3, v5, v6, v7
 node scripts/compare.js baseline v4 v7   # token and cost totals for any versions
 ```
 Task inputs live in `private/` (personal data, not in the repository). `scripts/chat_estimate.js` estimates tokens from a claude.ai export.

@@ -52,7 +52,7 @@ Details: [notes/baseline-findings.md](notes/baseline-findings.md).
   | Dec 9–15 (rules + Chrome extension) | 47k | 29% |
 
   Replies used fewer tokens after the rules, but the extension added little on top. The "before" level depends on the window: the 21 days before Nov 25 were already at 49k and 24%. The extension offered a new chat 51 times by Dec 15, and I moved 17 times. Most of the other times I was in the middle of something and wanted to keep going, which fits the switching test: a fixed turn count often lands mid-task. A better trigger would be a natural break (a task finished or the topic changed), not a number of turns. Version 0.2.8 adds this (see [Chrome extension](#chrome-extension) below), but I have not measured it in real use yet. The project suggestion, with its first strict cut-offs, appeared only twice in real use.
-- Claude Code, before and after (exact, from local logs with `node scripts/cc_usage.js --split 2026-11-25`): tokens per model call fell from 290k to 169k (-42%), and per session from 38.9M to 13.6M. Sessions with 100+ calls went from 4 of 8 (before Nov 25) to 5 of 31 (after). Part of the per-session drop is the hook moving me to fresh sessions, and the Nov 23 week includes one-call setup checks; the task mix also differs.
+- Claude Code, before and after (exact, from local logs with `node scripts/cc_usage.js --split 2026-11-25`, measured on Dec 15): tokens per model call fell from 290k to 169k (-42%), and per session from 38.9M to 13.6M. Sessions with 100+ calls went from 4 of 8 (before Nov 25) to 5 of 31 (after). Part of the per-session drop is the hook moving me to fresh sessions, and the Nov 23 week includes one-call setup checks; the task mix also differs.
 - `chat-switch-ext/` is a small Chrome extension for myself (see [Chrome extension](#chrome-extension) below).
 - In Claude Code, a PreCompact hook (`daily-use/precompact-keep.js`) tells the summary what it must keep.
 - Job-fit questions take the most back-and-forth (median 12 turns), so I turned my best answer format into a reusable skill (`daily-use/skills/job-fit/`).
@@ -99,7 +99,7 @@ Long chats are where most of my chat tokens go, so `chat-switch-ext/` (version 0
 
 | What I noticed | What the extension does now |
 |---|---|
-| Moving automatically at 20 turns cut me off mid-task | Asks first: move now, or keep going and be asked again 5 turns later |
+| Moving automatically at 20 turns cut me off mid-task | Asks first: move now, or keep going and be asked again at the next break, or 5 turns later at the latest |
 | The prompt did not appear in some long chats | Also checks chats continued on my phone or after a reload |
 | Split chats are hard to find again | Lists the earlier and later chats of the same thread as links |
 | Related chats pile up outside projects | Suggests one existing project when similar chats are already there, and moves the chat there in one click |

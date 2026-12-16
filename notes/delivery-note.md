@@ -20,7 +20,7 @@ Three rules run around every Claude Code request: load only the tools a request 
 ## What is delivered
 | Item | Where |
 |---|---|
-| The system, v1 to v5 and v7 (v7 is the one I use) | `system/` |
+| The system, v1 to v7 (v7 is the one I use) | `system/` |
 | Five test tasks and the scoring rubric | `tasks/` |
 | Scripts to run the tests and measure usage | `scripts/` |
 | Token, cost and quality data | `results/` |
@@ -30,7 +30,7 @@ Three rules run around every Claude Code request: load only the tools a request 
 | Hours log (46.75 hours) | Google Sheet, shared separately |
 
 ## Main result
-On the five test tasks, v7, the version I use, spent 82% fewer tokens than the baseline (3,221k → 572k) and cost 50% less at API prices. Its quality was 111 of 125 against the baseline's 113: four tasks scored the same, and the task that resumes a long discussion lost 2 points (still within the success criterion) because its short memo left out dropped options and a draft. v7 is v4 plus three rules for v4's weak spots, mainly missed English mistakes; v4 itself was -84% tokens and -56% cost but scored lower (108.5). v5 was about 20% cheaper than v4, but it mixed up a decision in one task's final summary, so I did not adopt it. Every version from v1 on cut tokens by 82–86%, so I chose between them on quality.
+On the five test tasks, v7, the version I use, spent 82% fewer tokens than the baseline (3,221k → 572k) and cost 50% less at API prices. Its quality was 111 of 125 against the baseline's 113: four tasks scored the same, and the task that resumes a long discussion lost 2 points (still within the success criterion) because its short memo left out dropped options and a draft. v7 is v4 plus three rules for v4's weak spots, mainly missed English mistakes; v4 itself was -84% tokens and -56% cost but scored lower (108.5). v5 was about 20% cheaper than v4, but it mixed up a decision in one task's final summary, so I did not adopt it. Every version run on all five tasks cut tokens by 82–86%, so I chose between them on quality.
 
 I also ran a small test of when to move to a new chat, using two made-up conversations. A memo made at a clean break scored 1.75 points below the full conversation on average (out of 25); a memo made mid-task scored 3.75 below. This suggests finishing the current piece of work before switching.
 

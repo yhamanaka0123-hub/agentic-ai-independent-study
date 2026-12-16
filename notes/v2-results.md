@@ -16,9 +16,9 @@ Cost figures corrected 2026-12-11 (the script had added up a running total; toke
 Quality scores are provisional (Claude, `tasks/rubric.md`, max 25), pending the user's review.
 
 ## What changed from v1 (`system/v2.js`)
-- **Memo keeps background facts.** The handoff prompt now starts with a "前提" section (year, graduation, goals, deadlines). v1's task-3 memo dropped that spring 2027 is the final semester; v2's memo keeps the class year, and v2 no longer asks whether the user will still be enrolled.
+- **Memo keeps background facts.** The handoff prompt now starts with a "Background" section (year, graduation, goals, deadlines). v1's task-3 memo dropped that spring 2027 is the final semester; v2's memo keeps the class year, and v2 no longer asks whether the user will still be enrolled.
 - **No placeholders.** The appended instruction says to keep the original wording instead of leaving `[tools]`-style blanks. v1 left two; v2 left none.
-- Router pattern slightly broader (adds 会社について, search).
+- Router pattern slightly broader (adds the Japanese for "about the company", and "search").
 
 Both quality drops seen in v1 are gone, and tokens fell a little further.
 

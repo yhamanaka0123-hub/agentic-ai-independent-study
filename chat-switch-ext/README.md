@@ -1,36 +1,38 @@
-# Chat Switch（claude.ai用・自分専用のChrome拡張）
+# Chat Switch (a Chrome extension for claude.ai, for my own use)
 
-claude.aiの会話が20往復に達したあと、話の区切りに見えたとき（「ありがとう」「できた」などの短いお礼、「次は」「ところで」などの話題の切り替え、直前のメッセージと言葉がほぼ重ならないとき）に、返事が終わった時点で「区切りがいいので移る」「もう少し続ける」のボタンを出す（0.2.8から）。区切りが見つからなくても25往復で必ず出す。自動では移らない。「移る」を押すと新しいチャット（Project内なら同じProject）を開き、「『前のタイトル』の続き。過去チャットを検索して、決まったことと残りを確認してから始めて」を送る。
+From 20 turns in a claude.ai conversation, when my last message looks like a break (a short thanks such as "thank you" or "done", a change of topic such as "next" or "by the way", or a message that shares almost no words with the one before), it shows two buttons once the reply has finished: "Good place to stop, move" and "Keep going a bit longer" (since 0.2.8). If no break is found, it always asks by 25 turns. It never moves on its own. "Move" opens a new chat (in the same project, if the chat is in one) and sends: "Continuing '<previous title>'. Search my past chats, check what was decided and what is left, then start."
 
-## 入れ方
-1. Chromeで `chrome://extensions` を開き、右上の「デベロッパーモード」をオンにする。
-2. 「パッケージ化されていない拡張機能を読み込む」でこのフォルダ（`chat-switch-ext`）を選ぶ。
-3. 開いていたclaude.aiのタブを再読み込みする。
+The interface text is in Japanese because I use claude.ai in Japanese. English translations of the two prompts are in the main README.
 
-## 変えられる値（`content.js` の先頭）
-- `THRESHOLD = 20`：区切りを待ちはじめる往復数（区切りがなければ `THRESHOLD + REASK_AFTER` 往復で出す）
-- `REASK_AFTER = 5`：区切りがなくても案内を出すまでの往復数。「もう少し続ける」を押した後や、移った後に元のチャットへ戻って続けたときは、2往復目から区切りを待ち、この往復数で必ず出す
-- `RECENT_MS`：開いただけで案内を出す会話の新しさ（24時間）
-- `JOIN_TURNS = 1`：何往復目から、近いProjectに入れるか聞くか
-- `MATCH_MIN = 0.4`、`MATCH_SHARE = 0.6`：入れ先をどれくらい自信があるときだけ出すか（上げると案内が減り、まちがいも減る）
-- `CHAIN_SUGGEST = 5`：近いProjectがないとき、同じ流れが何本で新しいProjectを勧めるか
+## Install
+1. In Chrome, open `chrome://extensions` and turn on "Developer mode" (top right).
+2. Click "Load unpacked" and choose this folder (`chat-switch-ext`).
+3. Reload any open claude.ai tabs.
 
-変えたら `chrome://extensions` で拡張の再読み込みボタンを押す。
+## Settings (top of `content.js`)
+- `THRESHOLD = 20`: the turn count at which it starts waiting for a break (with no break, it asks at `THRESHOLD + REASK_AFTER` turns).
+- `REASK_AFTER = 5`: turns until it asks even without a break. After "Keep going a bit longer", or after returning to the old chat and continuing, it waits for a break from the 2nd turn and always asks after this many turns.
+- `RECENT_MS`: how recent a conversation must be for the prompt to appear just by opening it (24 hours).
+- `JOIN_TURNS = 1`: the turn at which it starts asking whether to add the chat to a matching project.
+- `MATCH_MIN = 0.4`, `MATCH_SHARE = 0.6`: how confident it must be before suggesting a project (higher means fewer suggestions and fewer mistakes).
+- `CHAIN_SUGGEST = 5`: with no matching project, how many chats in one thread before it suggests a new project.
 
-## 前後のチャットを開く
-ツールバーの拡張アイコンを押すと、最後に見たチャットと同じ流れ（「移る」でつながったチャット）が古い順にリンクで並ぶ。色がついた行が最後に見たチャット。つながりがないチャットでは出ない。
+After changing a value, press the extension's reload button in `chrome://extensions`.
 
-## 「『〇〇』に入れませんか？」
-Projectの外のチャットで1往復すると、題名が似ているチャットがどのProjectに入っているかを調べ、近いProjectが1つに決まるときだけ聞く。題名が変わったら調べ直す。何日も前のチャットを開いただけでは聞かない。「入れる」を押すと、claude.ai の「Add to project」と同じ通信でそのProjectに入れる（0.2.7から。うまくいかないときは手順を出す）。一度聞いた流れでは、もう聞かない。
+## Opening earlier and later chats
+Click the extension icon in the toolbar to see the chats in the same thread as the last chat you viewed (chats linked by "Move"), oldest first, as links. The highlighted row is the last chat you viewed. Chats with no links show nothing.
 
-入れ先の選び方は、自分のアカウントでProjectに入っている341本で試した（2026-12-13、自分自身は除いて予想）。Project名の言葉と比べる方法は、案内50回のうち正解10回。題名が似ているチャットと比べる方法は、最初の下限（0.8／0.75）で34回のうち正解29回（約85%）。実際には1週間で2回しか案内が出なかったので、2026-12-15に343本で18通りを試し、下限を0.4／0.6に下げた（0.2.6）。91回のうち正解70回（約77%）で、残りの252本では案内を出さない。下限の値は同じデータを見て選んだので、実際の正解率はこれより低いかもしれない。Projectの外の1,341本に当てはめると178本で案内が出る計算（前は1,326本中47本）。これより下げると正解率が55〜60%まで落ちた。地名のような長いカタカナ語が同じだけで選ぶことがある。
+## "Add this chat to '...'?"
+After one turn in a chat outside a project, it checks which projects hold chats with similar titles and asks only when one project clearly fits. It checks again if the title changes. Opening an old chat does not trigger it. "Add" moves the chat into that project with the same request claude.ai uses for "Add to project" (since 0.2.7; if that fails, it shows the manual steps). It asks only once per thread.
 
-## 記録と書き出し
-- 記録は `chrome.storage.local` だけ。外部には送らない。
-- ツールバーの拡張アイコン → 「記録をCSVで書き出す」でチャットごとの記録（日時・往復数・切り替え・つながり）、「出来事をCSVで書き出す」で案内（offer）・移動（switch）・「もう少し続ける」（cancel）・Projectに入れる案内（join_suggest／join_yes／join_no／join_moved／join_move_failed）などの記録を保存する。0.1.0では5秒後に自動で移ったので、switchとcancelの意味が少し違う。タイトルはチェックを入れたときだけ入る。書き出したファイルは `private/` に置く。
+How it picks the project was tested on the 341 chats in my account that are already in projects (2026-12-13, predicting each chat from the others). Matching words in project names: 10 correct out of 50 suggestions. Matching similar chat titles with the first cut-offs (0.8 / 0.75): 29 correct out of 34 (about 85%). In real use this made only 2 suggestions in a week, so on 2026-12-15 I tried 18 settings on 343 chats and lowered the cut-offs to 0.4 / 0.6 (0.2.6): 70 correct out of 91 (about 77%), with no suggestion for the other 252. The cut-offs were chosen on the same data, so real accuracy may be lower. Applied to the 1,341 chats outside projects, it would suggest a project for 178 (before: 47 of 1,326). Lower cut-offs dropped accuracy to 55–60%. It sometimes picks a project only because a long katakana word, such as a place name, matches.
 
-## しくみと注意
-- 往復数は、claude.aiの画面が使っている同じサイト内のAPI（`/api/organizations/.../chat_conversations/...`）から、今表示している枝だけを数える。入れ先を調べるときは、チャットの一覧とProjectの一覧も同じサイトから読む（題名は比べるだけで、保存も送信もしない）。非公式なので、claude.ai側が変わると動かなくなることがある。そのときは画面に出ているメッセージ数で数える（長い会話では少なめになる）。
-- 案内が出るのは、そのタブで会話が進んだときか、最後のメッセージが24時間以内のとき（スマホで進めた会話や再読み込みの直後も、開くだけで出る）。何日も前の長い会話は、開いただけでは出ない。案内を無視しても記録は変わらず、会話を続けるか、別のチャットから戻ると、また出る。
-- 効くのはパソコンのChromeで開いたclaude.aiだけ。スマホのアプリとデスクトップ版では動かず、記録も残らない（往復数はclaude.ai側から数えるので、スマホで続けた会話もChromeで開けば合計で数える）。
-- Projectは自動では作らない。チャットを入れるのは「入れる」を押したときだけ。
+## Records and export
+- Records are kept only in `chrome.storage.local` and are never sent anywhere.
+- From the toolbar icon, "Export records as CSV" saves one row per chat (time, turns, switches, links), and "Export events as CSV" saves events: prompts (offer), moves (switch), "Keep going" (cancel) and project suggestions (join_suggest / join_yes / join_no / join_moved / join_move_failed). In 0.1.0 it moved automatically after 5 seconds, so switch and cancel meant slightly different things then. Titles are included only when the box is checked. I keep exported files in `private/`.
+
+## How it works, and caveats
+- It counts turns on the branch currently shown, using the same site API that the claude.ai page uses (`/api/organizations/.../chat_conversations/...`). To pick a project, it also reads the chat list and the project list from the same site (titles are only compared, never saved or sent). The API is unofficial, so the extension can break when claude.ai changes; it then counts the messages on screen (an undercount in long chats).
+- The prompt appears when the conversation moves forward in that tab, or when the last message is less than 24 hours old (so chats continued on my phone, or just reloaded, show it on opening). Opening a long chat from days ago does not. Ignoring the prompt changes nothing; it appears again if I keep going or come back from another chat.
+- It works only in Chrome on a computer. It does not run in the phone app or the desktop app, and nothing is recorded there (turns are counted from claude.ai, so a chat continued on the phone is counted in full when opened in Chrome).
+- It never creates a project, and it adds a chat to a project only when I press "Add".

@@ -15,7 +15,7 @@ About 98% of my chat tokens (estimated, 1,552 conversations) and 97% of my Claud
 - **Workflow design:** handoff memos instead of whole conversations, and matching each request to the setup it needs.
 
 ## What is new
-Three rules run around every Claude Code request: load only the tools a request needs, answer in chat instead of saving files, and turn long pasted history into a short memo. Later versions added back what grading showed was lost, and v7 adds three quality rules (interview formats, a full English check, no working notes). The same rules run in my daily Claude Code setup, with a hook that suggests a fresh session when context grows. For chat, a Chrome extension offers a new chat after 20 turns and suggests a matching project.
+Three rules run around every Claude Code request: load only the tools a request needs, answer in chat instead of saving files, and turn long pasted history into a short memo. Later versions added back what grading showed was lost, and v7 added three quality rules (interview formats, a full English check, no working notes). The same rules run in my daily Claude Code setup, with a hook that suggests a fresh session when context grows. For chat, a Chrome extension offers a new chat after 20 turns and suggests a matching project.
 
 ## What is delivered
 | Item | Where |
@@ -27,14 +27,14 @@ Three rules run around every Claude Code request: load only the tools a request 
 | Rules, hooks and the job-fit skill I use daily | `daily-use/` |
 | Chrome extension that offers a new chat after 20 turns, links the split chats, and suggests a matching project | `chat-switch-ext/` |
 | Findings and write-ups for each version | `notes/` |
-| 45-hour log | Google Sheet, shared separately |
+| Hours log (46.75 hours) | Google Sheet, shared separately |
 
 ## Main result
-On the five test tasks, v7, the version I use, spent 82% fewer tokens than the baseline (3,221k → 572k) and cost 50% less at API prices. Its quality was 111 of 125 against the baseline's 113: four tasks scored the same, and the task that resumes a long discussion lost 2 points, still within the success criterion, because its short memo left out dropped options and a draft. v7 is v4 plus three rules for v4's weak spots, mainly missed English mistakes; v4 itself was -84% tokens and -56% cost but scored lower (108.5). v5 was about 20% cheaper than v4, but it mixed up a decision in one task's final summary, so I did not adopt it. Every version from v1 on cut tokens by 82–86%, so I chose between them on quality.
+On the five test tasks, v7, the version I use, spent 82% fewer tokens than the baseline (3,221k → 572k) and cost 50% less at API prices. Its quality was 111 of 125 against the baseline's 113: four tasks scored the same, and the task that resumes a long discussion lost 2 points (still within the success criterion) because its short memo left out dropped options and a draft. v7 is v4 plus three rules for v4's weak spots, mainly missed English mistakes; v4 itself was -84% tokens and -56% cost but scored lower (108.5). v5 was about 20% cheaper than v4, but it mixed up a decision in one task's final summary, so I did not adopt it. Every version from v1 on cut tokens by 82–86%, so I chose between them on quality.
 
 I also ran a small test of when to move to a new chat, using two made-up conversations. A memo made at a clean break scored 1.75 points below the full conversation on average (out of 25); a memo made mid-task scored 3.75 below. This suggests finishing the current piece of work before switching.
 
-In my real chat use (estimated from a Dec 15 export, per reply), replies got lighter after the Nov 25 rules (76k in the 30 days before → 50k), and the Chrome extension added little on top (47k from Dec 9). The result depends on which "before" window I use: the 21 days before Nov 25 were already at 49k. In my real Claude Code use (exact), tokens per model call fell 42% after Nov 25 (290k → 169k).
+In my real chat use (estimated from a Dec 15 export, per reply), replies used fewer tokens after the Nov 25 rules (76k in the 30 days before → 50k), and the Chrome extension added little on top (47k from Dec 9). The result depends on which "before" window I use: the 21 days before Nov 25 were already at 49k. In my real Claude Code use (exact), tokens per model call fell 42% after Nov 25 (290k → 169k).
 
 The Chrome extension's project suggestion was right for 70 of the 91 chats where it made one (77%), tested on 343 of my chats that are already in a project. I loosened its cut-offs on Dec 15 because the first, stricter ones (29 of 34 right) made only 2 suggestions in a week. Since Dec 15, one click moves the chat into the suggested project.
 

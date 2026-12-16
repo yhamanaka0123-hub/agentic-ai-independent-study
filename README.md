@@ -163,3 +163,5 @@ node scripts/run_task.js tasks/task2-assignment-plan.json v4   # or v1, v2, v3, 
 node scripts/compare.js baseline v4 v7   # token and cost totals for any versions
 ```
 Task inputs live in `private/` (personal data, not in the repository). `scripts/chat_estimate.js` estimates tokens from a claude.ai export.
+
+The test prompts in `tasks/`, the prompts in `system/`, the job-fit skill and the extension's interface are in Japanese because I use Claude in Japanese. They are kept exactly as they were run.

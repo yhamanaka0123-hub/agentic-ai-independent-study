@@ -1,4 +1,4 @@
-// 記録の集計と書き出し（ファイルはこのPCに保存されるだけ）。
+// Summarizes and exports the records (files are only saved on this computer).
 
 const cell = (v) => {
   const s = v == null ? "" : String(v);
@@ -17,8 +17,8 @@ function download(name, text) {
 
 const stamp = () => new Date().toISOString().slice(0, 10);
 
-// 最後に見たチャットと同じ流れのチャットを、古い順にリンクで並べる（1本だけなら出さない）。
-// 題名は他の場所から来た文字なので、textContentで入れる。
+// Lists the chats in the same thread as the last chat viewed, oldest first, as links (hidden if there is only one).
+// Titles come from elsewhere, so insert them with textContent.
 function showChain(list, currentId) {
   const current = list.find(([id]) => id === currentId)?.[1];
   if (!current?.chainId) return;
@@ -46,7 +46,7 @@ function showChain(list, currentId) {
     }
     box.append(row);
   }
-  // 流れが長くても、今のチャットが見える位置から始める
+  // Even in a long thread, start where the current chat is visible
   const now = box.querySelector(".current");
   box.scrollTop = now.offsetTop - box.offsetTop - box.clientHeight / 2;
 }

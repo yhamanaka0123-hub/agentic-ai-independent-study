@@ -1,17 +1,17 @@
-// Chat Switch: claude.aiの会話が長くなったら新しいチャットへの移動を案内する（自分専用）。
-// 外部への送信はしない。会話の往復数はclaude.ai自身の画面用APIから読む（同じサイト内）。
-// 記録は chrome.storage.local だけ。
+// Chat Switch: when a claude.ai conversation gets long, offers to move to a new chat (for my own use).
+// Sends nothing outside the site. Turn counts come from claude.ai's own page API (same site).
+// Records stay only in chrome.storage.local.
 
-const THRESHOLD = 20;      // この往復数に達したら（その返事が終わった時点で）案内を出す
-const REASK_AFTER = 5;       // 「もう少し続ける」の後、さらにこの往復数で再度たずねる
-const CHAIN_SUGGEST = 5;     // 同じ流れがこの本数続いたらProject化を勧める
-const JOIN_TURNS = 1;        // この往復数から、近いProjectがあれば入れるか聞く
-const LIST_TTL_MS = 600000;  // 入れ先を調べるための一覧を読み直す間隔
-const MATCH_MIN = 0.4;       // 入れ先の似ている度合いの下限（上げると案内が減り、まちがいも減る）
-const MATCH_SHARE = 0.6;     // 似ているチャットのうち、同じProjectにある割合の下限
-const RECENT_MS = 24 * 3600 * 1000; // 最後のメッセージがこの時間内なら、開いただけでも案内を出す
-const PENDING_TTL_MS = 120000;   // 送信前の待ちはこれで捨てる
-const LINK_TTL_MS = 600000;      // 送信後、新しいチャットとつなぐまでの待ち
+const THRESHOLD = 20;      // from this many turns (once the reply has finished), the offer can appear
+const REASK_AFTER = 5;       // after "Keep going a bit longer", ask again within this many turns
+const CHAIN_SUGGEST = 5;     // suggest a project when one thread reaches this many chats
+const JOIN_TURNS = 1;        // from this turn on, ask whether to add the chat to a matching project
+const LIST_TTL_MS = 600000;  // how often to reload the lists used to pick a project
+const MATCH_MIN = 0.4;       // minimum similarity for a project suggestion (higher: fewer suggestions, fewer mistakes)
+const MATCH_SHARE = 0.6;     // minimum share of similar chats that must be in the same project
+const RECENT_MS = 24 * 3600 * 1000; // if the last message is this recent, the offer can appear just by opening the chat
+const PENDING_TTL_MS = 120000;   // drop a pending send after this long
+const LINK_TTL_MS = 600000;      // how long to wait after sending before linking the new chat
 const PROMPT = (title) =>
   `「${title || "前のチャット"}」の続き。過去チャットを検索して、決まったことと残りを確認してから始めて`;
 
@@ -47,9 +47,9 @@ function chatIdFromPath() {
   return m ? m[1] : null;
 }
 
-// --- 話の区切りを見分ける ---------------------------------------------------
-// 往復数に達したあと、最後の自分のメッセージが区切りに見えるときに案内を出す。
-// 決まった言葉と言葉の重なりで見るだけ（追加の通信はしない）。
+// --- Detecting a break in the conversation -------------------------------
+// After the turn threshold, offer to move when my last message looks like a break.
+// Uses only fixed phrases and word overlap (no extra requests).
 function messageText(m) {
   return [m.text || "", ...(m.content || []).map((c) => c.text || "")].join(" ");
 }
@@ -63,9 +63,9 @@ function breakReason(humans) {
   const t = latest.normalize("NFKC").trim();
   if (t.length <= 40 && THANKS.test(t) && !NOT_DONE.test(t)) return "thanks";
   if (NEXT_TOPIC.test(t.slice(0, 60))) return "next_topic";
-  // 直前3つの自分のメッセージと、言葉がほとんど重ならない（話題が変わった）
+  // shares almost no words with my previous three messages (topic changed)
   const mine = words(t);
-  if (mine.size >= 12 && before.length >= 2) { // 12語以上・重なり5%未満：過去250本で自分のメッセージの約7%に当たる
+  if (mine.size >= 12 && before.length >= 2) { // 12+ words and under 5% overlap: about 7% of my messages in 250 past chats
     const seen = new Set(before.flatMap((b) => [...words(b)]));
     let shared = 0;
     for (const w of mine) if (seen.has(w)) shared++;
@@ -74,7 +74,7 @@ function breakReason(humans) {
   return null;
 }
 
-// --- 往復数を数える ---------------------------------------------------------
+// --- Counting turns -------------------------------------------------------
 async function readConversation(id) {
   const org = (document.cookie.match(/lastActiveOrg=([^;]+)/) || [])[1];
   if (org) {
@@ -90,7 +90,7 @@ async function readConversation(id) {
         let cur = byId.get(j.current_leaf_message_uuid);
         const lastAt = Date.parse(cur?.created_at || "") || 0;
         const seen = new Set();
-        const humans = []; // 自分のメッセージ（新しい順に4つまで）。区切りの判定だけに使い、保存しない
+        const humans = []; // my messages (up to 4, newest first); used only to detect a break, never saved
         while (cur && !seen.has(cur.uuid)) {
           seen.add(cur.uuid);
           if (cur.sender === "human") {
@@ -104,7 +104,7 @@ async function readConversation(id) {
       }
     } catch (e) { /* 下の方法へ */ }
   }
-  // 予備：画面に出ている分だけ数える（長い会話では少なめに出る）
+  // Fallback: count only what is on screen (undercounts in long chats)
   const crumb = document.querySelector('[data-testid="project-crumb"] a[href^="/project/"]');
   const pm = crumb && crumb.getAttribute("href").match(/^\/project\/([0-9a-f-]+)/);
   return {
@@ -115,7 +115,7 @@ async function readConversation(id) {
   };
 }
 
-// --- 画面の帯 ---------------------------------------------------------------
+// --- On-screen banner -----------------------------------------------------
 function banner(id, html, buttons) {
   document.getElementById(id)?.remove();
   const box = document.createElement("div");
@@ -138,9 +138,9 @@ function banner(id, html, buttons) {
   return { box, span };
 }
 
-// --- 切り替え ---------------------------------------------------------------
-// 往復数だけでは区切りのよさが分からないので、自動では移らず、本人に選んでもらう。
-let offer = null; // 表示中の案内 { id, info, chat }
+// --- Switching ------------------------------------------------------------
+// A turn count alone can't tell if it's a good break, so never move automatically; let me choose.
+let offer = null; // the offer being shown { id, info, chat }
 
 function closeOffer() {
   document.getElementById("cs-offer")?.remove();
@@ -148,7 +148,7 @@ function closeOffer() {
 }
 
 async function showOffer(id, info, chat, reason) {
-  // 同じ案内がもう出ていれば、そのままにする
+  // If the same offer is already shown, leave it
   if (offer?.id === id && offer.info.turns === info.turns && document.getElementById("cs-offer")) return;
   const isNew = offer?.id !== id;
   offer = { id, info, chat };
@@ -168,7 +168,7 @@ async function showOffer(id, info, chat, reason) {
 
 async function switchNow(id, info, chat) {
   offer = null;
-  // 返事の途中なら移らない。返事が終わったらまた案内が出る
+  // Don't move mid-reply; the offer appears again when the reply ends
   if (chatIdFromPath() !== id || document.querySelector(sel.streaming)) return;
   await store.set("pending", {
     fromId: id,
@@ -214,9 +214,9 @@ async function handlePending(pending) {
   }
 }
 
-// --- Projectの提案 ----------------------------------------------------------
-// 題名が似ているチャットがどのProjectに入っているかを見て、入れ先を1つ選ぶ。
-// 自信がないときは null（まちがった提案を出すより、出さないほうがよい）。
+// --- Project suggestion ---------------------------------------------------
+// Looks at which projects hold chats with similar titles and picks one.
+// Returns null when unsure (better no suggestion than a wrong one).
 function words(text) {
   const out = new Set();
   const s = String(text || "").normalize("NFKC").toLowerCase();
@@ -232,7 +232,7 @@ function pickProject(id, title, projects, list) {
   const docs = list.map((c) => ({ id: c.uuid, project: c.project_uuid, w: words(c.name) }));
   const df = new Map();
   for (const d of docs) for (const w of d.w) df.set(w, (df.get(w) || 0) + 1);
-  const weight = (w) => Math.log(Math.max(docs.length, 2) / (df.get(w) || 1)) ** 2; // めずらしい言葉ほど重い
+  const weight = (w) => Math.log(Math.max(docs.length, 2) / (df.get(w) || 1)) ** 2; // rarer words weigh more
   const size = (ws) => Math.sqrt([...ws].reduce((a, w) => a + weight(w), 0)) || 1;
   const mine = words(title);
   const near = docs
@@ -252,7 +252,7 @@ function pickProject(id, title, projects, list) {
   return best && best[1] >= MATCH_MIN && best[1] / total >= MATCH_SHARE ? usable.get(best[0]) : null;
 }
 
-let lists = null; // { at, projects, list }（このタブの中だけ。保存しない）
+let lists = null; // { at, projects, list } (this tab only; not saved)
 
 async function findProject(id, title) {
   const org = (document.cookie.match(/lastActiveOrg=([^;]+)/) || [])[1];
@@ -272,18 +272,18 @@ async function findProject(id, title) {
   }
 }
 
-const looked = new Map(); // このタブで入れ先を調べたチャット → そのときの題名（題名が変わったら調べ直す）
-let projectBoxFor = null; // Projectの案内を出しているチャット
+const looked = new Map(); // chats checked in this tab -> title at that time (check again if the title changes)
+let projectBoxFor = null; // the chat the project prompt is shown for
 
-// 案内の文。題名やProject名はHTMLとして扱わず、文字として入れる
+// Prompt text. Titles and project names are inserted as text, never as HTML
 function projectBanner(id, text, buttons) {
   projectBoxFor = id;
   const { box, span } = banner("cs-project", "", buttons);
   span.textContent = text;
-  box.style.top = "84px"; // 移動の案内（cs-offer）と重ならないようにする
+  box.style.top = "84px"; // keep clear of the move offer (cs-offer)
 }
 
-// 「入れる」を押したときだけ、claude.ai自身の「Add to project」と同じ通信でチャットを移す
+// Only when "Add" is pressed, move the chat with the same request as claude.ai's own "Add to project"
 async function moveToProject(id, projectId) {
   const org = (document.cookie.match(/lastActiveOrg=([^;]+)/) || [])[1];
   if (!org) return false;
@@ -305,7 +305,7 @@ async function moveToProject(id, projectId) {
 
 async function maybeSuggestProject(id, chat, info) {
   const pos = chat.chainPos || 1;
-  // 古いチャットを開いただけでは聞かない（最近進んだチャットだけ）
+  // Don't ask just because an old chat was opened (only recently active chats)
   if (info.projectId || !active.has(id)) return;
   const suggested = (await store.get("suggested")) || {};
   if (suggested[chat.chainId]) return;
@@ -315,7 +315,7 @@ async function maybeSuggestProject(id, chat, info) {
     project = await findProject(id, info.title);
   }
   if (!project && pos < CHAIN_SUGGEST) return;
-  if (chatIdFromPath() !== id) { looked.delete(id); return; } // 調べている間に別のチャットへ移った
+  if (chatIdFromPath() !== id) { looked.delete(id); return; } // moved to another chat while checking
   suggested[chat.chainId] = new Date().toISOString();
   await store.set("suggested", suggested);
 
@@ -352,30 +352,30 @@ async function maybeSuggestProject(id, chat, info) {
   ]);
 }
 
-// --- 見張り -----------------------------------------------------------------
+// --- Watching -------------------------------------------------------------
 let lastId = null;
 let wasStreaming = false;
 let lastCheck = 0;
-const active = new Set();    // 最近会話が進んだチャット（案内を出してよい）
-const baseline = new Map();  // このタブで最初に見たときの往復数（APIで数えたもの）
+const active = new Set();    // chats that moved forward recently (offer allowed)
+const baseline = new Map();  // turn count when first seen in this tab (counted via the API)
 
 async function check(id, replyEnded) {
   if (replyEnded) active.add(id);
   const info = await readConversation(id);
   let chat = ((await store.get("chats")) || {})[id] || {};
   if (info.source === "api") {
-    // 返事の終わりの合図を見逃しても、往復数が増えていれば会話が進んだと分かる
+    // Even if the end-of-reply signal is missed, a higher turn count shows the conversation moved on
     if (!baseline.has(id)) baseline.set(id, info.turns);
     else if (info.turns > baseline.get(id)) active.add(id);
-    // スマホなど別の場所で進めた会話や、再読み込みした直後のタブでも案内を出す
+    // Also offer for chats continued elsewhere (e.g. on the phone) or right after a reload
     if (now() - info.lastAt < RECENT_MS) active.add(id);
   } else {
-    // 画面だけで数えると少なめに出るので、前の記録より減らさない
+    // Counting from the screen undercounts, so never go below the previous record
     info.turns = Math.max(info.turns, (chat.turns || 0) + (replyEnded ? 1 : 0));
   }
   const pending = await store.get("pending");
 
-  // 案内から作ったチャットなら、前のチャットとつなぐ
+  // If this chat was created from an offer, link it to the previous chat
   if (pending && pending.sentAt && id !== pending.fromId && !chat.parent && now() - pending.sentAt < LINK_TTL_MS) {
     chat = await updateChat(id, {
       parent: pending.fromId,
@@ -400,14 +400,14 @@ async function check(id, replyEnded) {
 
   await maybeSuggestProject(id, chat, info);
 
-  // THRESHOLD往復からは、話の区切りに見えたときに案内を出す。区切りがなくても、さらにREASK_AFTER往復で必ず出す。
-  // 「もう少し続ける」の後や、移った後に戻って続けたときは、2往復目から区切りを待ち、REASK_AFTER往復で必ず出す。
+  // From THRESHOLD turns, offer when the conversation looks like a break; with no break, always offer within REASK_AFTER more turns.
+  // After "Keep going a bit longer", or after returning to a chat you moved from, wait for a break from the 2nd turn and always offer by REASK_AFTER turns.
   const last = Math.max(chat.cancelledAtTurns || 0, chat.switchedAt ? chat.turnsAtSwitch || 0 : 0);
   const start = last ? last + 2 : THRESHOLD;
   const hard = last ? last + REASK_AFTER : THRESHOLD + REASK_AFTER;
   await updateChat(id, { nextOfferAt: start, nextOfferHard: hard });
   const reason = info.turns >= hard ? "fallback" : info.turns >= start ? breakReason(info.humans) : null;
-  // 古い長い会話を開いただけでは出さない。このタブで進んだか、24時間以内に進んだチャットだけ。
+  // Don't offer just because an old long chat was opened: only chats that moved forward in this tab or within 24 hours.
   if (reason && active.has(id) && chatIdFromPath() === id && !document.querySelector(sel.streaming)) {
     await showOffer(id, info, chat, reason);
   }
@@ -433,9 +433,9 @@ async function tick() {
   const replyEnded = (wasStreaming || sawStreaming) && !streaming;
   if (!streaming) sawStreaming = false;
   const due =
-    id !== lastId ||                       // 別のチャットを開いた
-    replyEnded ||                          // 返事が終わった
-    now() - lastCheck > 60000;             // 念のため1分ごと
+    id !== lastId ||                       // opened another chat
+    replyEnded ||                          // the reply ended
+    now() - lastCheck > 60000;             // once a minute, just in case
   wasStreaming = streaming;
   if (streaming || !due) return;
   lastId = id;
@@ -443,7 +443,7 @@ async function tick() {
   await check(id, replyEnded);
 }
 
-// 短い返事は0.5秒ほどで終わり、1.5秒ごとの見張りでは見逃すので、変化をその場で拾う
+// Short replies finish in about 0.5 s and the 1.5 s check misses them, so catch changes as they happen
 let sawStreaming = false;
 new MutationObserver(() => {
   if (!sawStreaming && document.querySelector(sel.streaming)) sawStreaming = true;

@@ -10,7 +10,7 @@ const v4 = require('./v4');
 const LIGHT_MODEL = 'haiku';
 // Fixed procedure: the content is already decided; the turn only reshapes it.
 const LIGHT_PATTERN = /まとめて|リストにして|一覧|表にして|整形|書式|直した版|全部ちょうだい|summari[sz]e|list (all|them)|reformat|as a table/i;
-// Judgment words win over the light pattern (e.g. 「比べて…表にして」 needs thinking first).
+// Judgment words win over the light pattern (e.g. "compare ... and make a table" needs thinking first).
 const HEAVY_PATTERN = /比べ|書き直|考え|判断|調べ|確認して|矛盾|理由|優先|絞って|なぜ|compare|rewrite|decide|why/i;
 
 function routeModel(text) {

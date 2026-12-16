@@ -1,12 +1,12 @@
 # Cutting My Own Claude Token Usage
 
-Applied Agentic AI Independent Study (Haas MBA, Fall B 2026, 1 unit). **Updated 2026-12-15.** Two-page summary: [notes/delivery-note.md](notes/delivery-note.md).
+Applied Agentic AI Independent Study (Haas MBA, Fall B 2026, 1 unit). **Updated 2026-12-16.** Two-page summary: [notes/delivery-note.md](notes/delivery-note.md).
 
 I use Claude chat and Claude Code heavily every day. This project measures where my tokens actually go, builds a small task-agnostic layer around Claude Code that removes the waste, and checks on a fixed test set that output quality holds.
 
 **Success criterion:** fewer tokens per task on five scripted tasks while keeping quality: on each task, the score may fall at most 2 points below the baseline (out of 25), and no rubric item may drop by more than 1 (`tasks/rubric.md`).
 
-**Main result:** I adopted v7 on 2026-12-15. It used **82% fewer tokens** than the baseline (3.22M → 0.57M), cost 50% less at API prices, and kept quality on all five tasks (111 of 125; baseline 113). Every version cut tokens by 82–86%, so I chose on quality: v2 saved the most but lost quality on two tasks, and v5 (a cheaper model for simple turns) cut cost about 20% below v4 but got a decision wrong, so I adopted neither. In real use, Claude Code tokens per model call fell 42% (exact), and chat tokens per reply fell from 76k (30 days before Nov 25) to 47k (Dec 9–15; estimated). The 45-hour log is a Google Sheet shared separately.
+**Main result:** I adopted v7 on 2026-12-15. It used **82% fewer tokens** than the baseline (3.22M → 0.57M), cost 50% less at API prices, and kept quality on all five tasks (111 of 125; baseline 113). Every version cut tokens by 82–86%, so I chose on quality: v2 saved the most but lost quality on two tasks, and v5 (a cheaper model for simple turns) cut cost about 20% below v4 but got a decision wrong, so I adopted neither. In real use, Claude Code tokens per model call fell 42% (exact), and chat tokens per reply fell from 76k (30 days before Nov 25) to 47k (Dec 9–15; estimated). The hours log is a Google Sheet shared separately.
 
 ## Starting point
 - **Chat (1,552 conversations, estimated):** about 98% of tokens are Claude re-reading earlier conversation. Conversations with 51+ turns are 8% of conversations but 90% of tokens.

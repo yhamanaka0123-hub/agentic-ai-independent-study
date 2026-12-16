@@ -105,11 +105,15 @@ Long chats are where most of my chat tokens go, so `chat-switch-ext/` (version 0
 | Related chats pile up outside projects | Suggests one existing project when similar chats are already there, and moves the chat there in one click |
 | Of 51 prompts by Dec 15 I moved only 17 times; most others came mid-task | From 20 turns, asks only when my last message looks like a break (thanks or "done", "next" or "by the way", or a clear change of topic), and always by 25 turns. Added in 0.2.8: built, but not yet measured in real use |
 
+The extension's interface is in Japanese because I built it for my own use. An English translation is below each image.
+
 ![Prompt asking whether to move to a new chat](chat-switch-ext/screenshots/move-prompt.png)
-*From 20 turns, at a break, it asks: "move to a new chat if this is a good stopping point" or "keep going a bit longer".*
+
+*From 20 turns, at a break in the conversation. Text: "That's 20 turns. If this is a good place to stop, you can move to a new chat." Buttons: "Good place to stop, move" and "Keep going a bit longer".*
 
 ![Suggestion to add the chat to a project](chat-switch-ext/screenshots/project-suggest.png)
-*When the title matches chats in a project, it asks: "Add this chat to 'Independent Study'?" with "Add" and "Don't add".*
+
+*When the title matches chats in a project. Text: "Add this chat to 'Independent Study'?" Buttons: "Add" and "Don't add".*
 
 These two images show the extension's own messages and button styles. To keep my chat titles private, I drew them on an empty claude.ai page; the project name is an example.
 

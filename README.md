@@ -11,7 +11,7 @@ I use Claude chat and Claude Code heavily every day. This project measures where
 ## Starting point
 - **Chat (1,552 conversations, estimated):** about 98% of tokens are Claude re-reading earlier conversation. Conversations with 51+ turns are 8% of conversations but 90% of tokens.
 - **Claude Code (10 sessions, exact):** about 97% of tokens are cache reads of earlier context.
-- **Test-set baseline:** every call re-reads ~34k tokens of built-in tool definitions, and "summarize at the end" turns trigger extra calls (saving memories, creating docs) that each re-read the whole context.
+- **Test-set baseline:** every call re-reads ~34k tokens of Claude Code's own instructions and tool definitions, and "summarize at the end" turns trigger extra calls (saving memories, creating docs) that each re-read the whole context.
 
 Details: [notes/baseline-findings.md](notes/baseline-findings.md).
 
@@ -55,7 +55,7 @@ Details: [notes/baseline-findings.md](notes/baseline-findings.md).
 - Claude Code, before and after (exact, from local logs with `node scripts/cc_usage.js --split 2026-11-25`, measured on Dec 15): tokens per model call fell from 290k to 169k (-42%), and per session from 38.9M to 13.6M. Sessions with 100+ calls went from 4 of 8 (before Nov 25) to 5 of 31 (after). Part of the per-session drop is the hook moving me to fresh sessions, and the Nov 23 week includes one-call setup checks; the task mix also differs.
 - `chat-switch-ext/` is a small Chrome extension for myself (see [Chrome extension](#chrome-extension) below).
 - In Claude Code, a PreCompact hook (`daily-use/precompact-keep.js`) tells the summary what it must keep.
-- Job-fit questions take the most back-and-forth (median 12 turns), so I turned my best answer format into a reusable skill (`daily-use/skills/job-fit/`).
+- Job-fit questions take a lot of back-and-forth (median 12 turns; only cover letters, with just 3 chats, were higher), so I turned my best answer format into a reusable skill (`daily-use/skills/job-fit/`).
 - The files I install into `~/.claude` are kept in `daily-use/`.
 
 ## Evidence

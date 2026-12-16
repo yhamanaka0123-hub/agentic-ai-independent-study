@@ -10,7 +10,7 @@
 // Fix B (task 1a): never leave placeholders in rewritten documents; keep the original text instead.
 // Task-agnostic rules applied around every Claude Code call:
 // 1. Route tools per request: load only the tools a request needs (web tools for research, none otherwise).
-//    Built-in tool definitions are ~34k tokens and are re-read on every call.
+//    Claude Code's own instructions and built-in tool definitions are ~34k tokens, re-read on every call.
 // 2. Answer in chat: tell Claude not to save files, memories or docs unless asked,
 //    because each extra call re-reads the whole context.
 // 3. Compress long pasted history: if a pasted earlier conversation is long, turn it into a short

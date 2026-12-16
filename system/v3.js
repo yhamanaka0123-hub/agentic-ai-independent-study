@@ -4,7 +4,8 @@
 // Fix E (task 1b): search as much as the answer needs, instead of keeping searches few.
 // Earlier fixes, from v2:
 // Fix A (task 3): the memo must keep the background facts the conversation relies on.
-// Fix B (task 1a): never leave placeholders in rewritten documents; keep the original text instead. Task-agnostic rules applied around every Claude Code call.
+// Fix B (task 1a): never leave placeholders in rewritten documents; keep the original text instead.
+// Task-agnostic rules applied around every Claude Code call:
 // 1. Route tools per request: load only the tools a request needs (web tools for research, none otherwise).
 //    Built-in tool definitions are ~34k tokens and are re-read on every call.
 // 2. Answer in chat: tell Claude not to save files, memories or docs unless asked,

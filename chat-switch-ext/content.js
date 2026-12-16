@@ -102,7 +102,7 @@ async function readConversation(id) {
         if (!byId.size) turns = 0;
         return { turns, title: j.name || "", projectId: j.project_uuid || null, lastAt, humans, source: "api" };
       }
-    } catch (e) { /* 下の方法へ */ }
+    } catch (e) { /* fall back to the method below */ }
   }
   // Fallback: count only what is on screen (undercounts in long chats)
   const crumb = document.querySelector('[data-testid="project-crumb"] a[href^="/project/"]');

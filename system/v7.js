@@ -1,7 +1,7 @@
-// Token-saving system, version 7 (experiment: v4 + three rules for the weak spots grading v4 found, 2026-12-13).
-// Fix H (task 1b): interview prep left out case practice; cover every format the event is likely to use.
-// Fix I (task 4): English checks missed grammar errors; check every sentence first, and treat clear errors as required fixes.
-// Fix J (task 4): one answer opened with working notes; output only the finished answer.
+// Token-saving system, version 7 (v4 + three rules for the weak spots grading v4 found, 2026-12-13; adopted 2026-12-15).
+// Fix K (task 1b): interview prep left out case practice; cover every format the event is likely to use.
+// Fix L (task 4): English checks missed grammar errors; check every sentence first, and treat clear errors as required fixes.
+// Fix M (task 4): one answer opened with working notes; output only the finished answer.
 // The rules were written after seeing v4's results on these tasks, so a better score here does not show they help elsewhere.
 const v4 = require('./v4');
 

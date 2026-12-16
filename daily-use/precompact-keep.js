@@ -1,7 +1,6 @@
 // PreCompact hook: tell the compaction summary what must survive.
-// Part of the Applied Agentic AI independent study (token reduction). Paired with
-// CLAUDE_CODE_AUTO_COMPACT_WINDOW=150000 in ~/.claude/settings.json, so long sessions
-// shrink automatically (~140k) instead of waiting for the user to start a new one.
+// Part of the Applied Agentic AI independent study (token reduction). Runs whenever Claude Code
+// compacts a long session (auto-compact threshold set to 400k tokens; see the README Limitations).
 // Stdout from a PreCompact hook is used as instructions for the summary.
 let raw = '';
 process.stdin.on('data', d => raw += d).on('end', () => {

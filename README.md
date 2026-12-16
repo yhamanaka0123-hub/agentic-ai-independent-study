@@ -109,7 +109,7 @@ The extension's interface is in Japanese because I built it for my own use. An E
 
 ![Prompt asking whether to move to a new chat](chat-switch-ext/screenshots/move-prompt.png)
 
-*From 20 turns, at a break in the conversation. Text: "That's 20 turns. If this is a good place to stop, you can move to a new chat." Buttons: "Good place to stop, move" and "Keep going a bit longer".*
+*From 20 turns, when my last message looks like a break. Text: "It's been 20 turns, and this looks like a good break, so you can move to a new chat." Buttons: "Good place to stop, move" and "Keep going a bit longer". If no break is found, it asks at 25 turns with slightly different wording.*
 
 ![Suggestion to add the chat to a project](chat-switch-ext/screenshots/project-suggest.png)
 

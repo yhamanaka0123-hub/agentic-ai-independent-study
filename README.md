@@ -68,7 +68,7 @@ Details: [notes/baseline-findings.md](notes/baseline-findings.md).
 | 4 Control: quick 2-turn English check | 82k (2 runs) | 10k | 11k | -86% | 23 / 23 / 22 |
 | **Total** | 3,221k | 466k | 506k | -84% | |
 
-v4 was run twice, with similar totals (520k and 491k; -84% and -85%). The table shows the first run's quality scores; the second run scored 22 / 23 / 23 / 20 / 21 (same task order), so both runs keep quality within my rule on all five tasks. v1 and v3 numbers are in `results/`. v5 vs the first v4 run: tokens about the same (520k → 518k), cost $1.93 → $1.54 (-20%), see [notes/v5-design.md](notes/v5-design.md).
+v4 was run twice, with similar totals (520k and 491k; -84% and -85%). The table shows the first run's quality scores; the second run scored 22 / 23 / 23 / 20 / 21 (same task order), so both runs keep quality within my rule on all five tasks. v1 and v3 token numbers are in `results/`. v3 was run on three tasks; I used its answers to write v4's fixes but did not record its scores. v5 vs the first v4 run: tokens about the same (520k → 518k), cost $1.93 → $1.54 (-20%), see [notes/v5-design.md](notes/v5-design.md).
 
 With v2, API-equivalent cost fell 61% (v4: 56%; less than tokens, because removed tokens were mostly cheap cache reads). Per-turn data: `results/runs.csv`; scores: `results/quality.csv`; write-ups: [notes/v1-results.md](notes/v1-results.md), [notes/v2-results.md](notes/v2-results.md).
 

@@ -13,7 +13,7 @@ Table from `node scripts/compare.js` (mean over runs; n and range shown where a 
 
 Cost figures corrected 2026-12-11 (the script had added up a running total; tokens were not affected).
 
-Quality scores in this table are the provisional ones (Claude, `tasks/rubric.md`, max 25). **Update (after my review):** the final v2 scores are 19 / 22 / 23 / 19 / 23 (`results/quality.csv`). v2 lost quality on tasks 1a and 3, which v3 and v4 fixed.
+Quality scores in this table are the provisional ones (Claude, `tasks/rubric.md`, max 25). **Update (after my review):** the final v2 scores are 19 / 22 / 23 / 19 / 23 (`results/quality.csv`). v2 lost quality on tasks 1a and 3, which v4 fixed (v4 run 1: 22 and 20).
 
 ## What changed from v1 (`system/v2.js`)
 - **Memo keeps background facts.** The handoff prompt now starts with a "Background" section (year, graduation, goals, deadlines). v1's task-3 memo dropped that spring 2027 is the final semester; v2's memo keeps the class year, and v2 no longer asks whether the user will still be enrolled.

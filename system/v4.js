@@ -1,5 +1,5 @@
 // Token-saving system, version 4 (v3 + fixes for what grading v3 found, 2026-12-09).
-// Fix F (task 3): the memo merged "Hoyt or an academic advisor" into "academic advisor (Hoyt)". Keep people and roles exactly as the conversation states them.
+// Fix F (task 3): the memo merged "a named person or an academic advisor" into one role. Keep people and roles exactly as the conversation states them.
 // Fix G (task 1a): things to check were scattered after each item; put them together at the end.
 // v3 fixes:
 // Fix C (task 1a): shortening must not drop guesses-marked-as-guesses, things to check before sending, or next steps.

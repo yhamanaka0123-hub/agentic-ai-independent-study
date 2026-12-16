@@ -29,7 +29,7 @@ The biggest lever is conversation length, which does not depend on the task type
   3. Continuing a long, multi-day discussion
 - Keep routing cheap (rules or a light model), since routing itself costs tokens.
 
-## Test-set baseline (Claude Code headless, 6 scripted turns each, 2026-11-25)
+## Test-set baseline (Claude Code headless, 2–6 scripted turns per task, 2026-11-25)
 Run with `scripts/run_task.js`; per-turn numbers in `results/runs.csv`.
 
 | Task | Turns | Total tokens | Cache read |
@@ -45,7 +45,7 @@ Task 1 was split into 1a and 1b after the first run (`pilot-task1-job-prep`, 989
 Observations:
 - **Fixed setup overhead:** the first call already writes ~34k tokens of Claude Code instructions and tool definitions to cache before any task content, and every later call re-reads it.
 - **Extra calls multiply cost:** in task1 and task3, the final "summarize" turn took 4 model calls (likely trying to save a file without permission) and cost 3–4x a normal turn, because each call re-reads the full context. Task1's first turn took 7 calls for web research (242k tokens).
-- Quality not scored yet (see `tasks/rubric.md`).
+- Quality was not scored yet at this point; it was scored later with `tasks/rubric.md` (`results/quality.csv`).
 
 ## Limitations
 - Chat numbers are estimates. Hidden system prompts and raw file contents are not in the export, so they undercount; the 200k cap is an assumption about compaction.

@@ -1,5 +1,7 @@
 # Daily-use plan (next step after v2)
 
+This is the plan as written on 2026-11-25. What I actually did is in the README ("Daily use"): the rules went into the global `~/.claude/CLAUDE.md`, and a handoff memo is written only when I move work to a new session or ask for one.
+
 The test runs show the rules work in scripted, headless Claude Code. The stronger evidence is whether my **real** usage drops. Plan:
 
 ## What to change in daily use

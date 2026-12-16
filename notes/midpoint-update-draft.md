@@ -1,5 +1,7 @@
 # Midpoint update — draft (12/9 updated; Gmail draft is a reply to "Independent Study (MBA 293)")
 
+Kept as written on Dec 9. Cost figures were corrected on Dec 11 (v2: -61%, not -64%); see the README for the final numbers.
+
 ---
 
 Subject: Re: Independent Study (MBA 293)

@@ -13,14 +13,14 @@ Table from `node scripts/compare.js` (mean over runs; n and range shown where a 
 
 Cost figures corrected 2026-12-11 (the script had added up a running total; tokens were not affected).
 
-Quality scores are provisional (Claude, `tasks/rubric.md`, max 25), pending the user's review.
+Quality scores in this table are the provisional ones (Claude, `tasks/rubric.md`, max 25). **Update (after my review):** the final v2 scores are 19 / 22 / 23 / 19 / 23 (`results/quality.csv`). v2 lost quality on tasks 1a and 3, which v3 and v4 fixed.
 
 ## What changed from v1 (`system/v2.js`)
 - **Memo keeps background facts.** The handoff prompt now starts with a "Background" section (year, graduation, goals, deadlines). v1's task-3 memo dropped that spring 2027 is the final semester; v2's memo keeps the class year, and v2 no longer asks whether the user will still be enrolled.
 - **No placeholders.** The appended instruction says to keep the original wording instead of leaving `[tools]`-style blanks. v1 left two; v2 left none.
 - Router pattern slightly broader (adds the Japanese for "about the company", and "search").
 
-Both quality drops seen in v1 are gone, and tokens fell a little further.
+Tokens fell a little further. The provisional scores suggested both v1 quality drops were gone, but my review found new drops on tasks 1a and 3 (see the update above).
 
 ## Baseline variance
 The same scripted task can vary a lot between runs: task 2's baseline was 662k in one run and 338k in another (about 2x), while task 4 was stable (81k–84k). The difference comes from how many tool calls Claude decides to make. Even at the low end, v1/v2 are far below baseline, so the conclusion holds, but single-run percentages should be read as approximate.

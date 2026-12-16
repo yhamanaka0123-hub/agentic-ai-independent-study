@@ -5,7 +5,7 @@ Status: built and run once (2026-12-10). Tokens and cost are measured. Quality i
 What was built: one regex rule (`routeModel` in `system/v5.js`) on top of v4. It sends fixed-procedure turns (summarize, list, table, format) to Haiku and keeps compare, rewrite and judgment turns on the default model. There is no multi-agent orchestrator. 
 
 ## Decision (Yuka, 2026-12-10): not adopted
-v5 is not used in daily use; daily use stays on the v4 rules. Reasons: cost fell only 14% (tokens about the same), quality fell 1–2 points on 4 tasks, and on task 3 the Haiku-written final memo mixed up a decision (moved MBA 290N from fall to spring). Keeping decisions correct in long chats is the main quality goal of this study, so a 14% saving is not worth that risk. Caveat: one run per task, so this is a conclusion from a single trial.
+v5 is not used in daily use; daily use stays on the v4 rules. Reasons: cost fell only 14% (tokens about the same), quality fell 1–2 points on 4 tasks, and on task 3 the Haiku-written final memo mixed up a decision (moved a course from fall to spring). Keeping decisions correct in long chats is the main quality goal of this study, so a 14% saving is not worth that risk. Caveat: one run per task, so this is a conclusion from a single trial.
 
 Correction (2026-12-11): the 14% came from a script error that added up a running total. The correct saving is about 20% (table below). The decision above was made with the 14% figure and is unchanged.
 
@@ -24,7 +24,7 @@ Parts 2 and 3 went into v1–v4 (long-chat handoff and memo, the chat-switch ext
 - **How to decide:** start with a simple rule, in the same style as `WEB_PATTERN` in `system/v4.js` (find / summarize / format → Haiku). Build a separate orchestrator only if the rule turns out to be too weak.
 - **Where it runs:**
   - Test harness: `system/v5.js`, extending v4 with a model choice per task.
-  - Daily use in Claude Code: a rule in `daily-use/CLAUDE.md` to hand fixed-procedure work to a subagent with `model: haiku`.
+  - Daily use in Claude Code: a rule in `daily-use/CLAUDE.md` to hand fixed-procedure work to a subagent with `model: haiku` (planned; not done, since v5 was not adopted).
   - claude.ai: the chat-switch extension cannot change the model by itself; at most it can suggest using Haiku for that kind of request.
 
 ## How to measure
@@ -54,4 +54,4 @@ Parts 2 and 3 went into v1–v4 (long-chat handoff and memo, the chat-switch ext
 
 Costs corrected 2026-12-11; v4 is its first run.
 
-Total tokens barely moved (520k -> 518k): routing saves money, not tokens. One run per task, so small differences are noise. Next: score v5 quality, mainly the Haiku turns.
+Total tokens barely moved (520k -> 518k): routing saves money, not tokens. One run per task, so small differences are noise. Quality was scored afterwards (see Status at the top).

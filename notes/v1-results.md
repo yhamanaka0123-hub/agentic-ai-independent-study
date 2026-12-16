@@ -13,7 +13,7 @@ Same 5 test tasks and scripted turns as the baseline, run with `node scripts/run
 
 Cost figures corrected 2026-12-11 (the script had added up a running total; tokens were not affected).
 
-Quality scores are provisional (scored by Claude with `tasks/rubric.md`, max 25) and still need the user's review. Every v1 run meets the "keeps quality" rule (total no more than 2 below baseline, no item down by more than 1).
+Quality scores were first given by Claude with `tasks/rubric.md` (max 25); I reviewed them later and they did not change (`results/quality.csv`). Every v1 run meets the "keeps quality" rule (total no more than 2 below baseline, no item down by more than 1).
 
 ## What v1 does (`system/v1.js`)
 Three task-agnostic rules, applied to every call:

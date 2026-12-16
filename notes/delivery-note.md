@@ -3,7 +3,7 @@
 **2026-12-15.** This is the short version. The [README](../README.md) has the full results, every version and all limitations.
 
 ## What this is
-A small layer around Claude Code that cuts the tokens I spend without lowering the quality of the answers, plus the test set I used to check it. Success meant fewer tokens per task on five scripted tasks while keeping quality: on each task, the score could fall at most 2 points below the baseline (out of 25), and no rubric item could drop by more than 1 (`tasks/rubric.md`).
+A small layer around Claude Code that cuts the tokens I spend while keeping answer quality, plus the test set I used to check it. Success meant fewer tokens per task on five scripted tasks while keeping quality: on each task, the score could fall at most 2 points below the baseline (out of 25), and no rubric item could drop by more than 1 (`tasks/rubric.md`).
 
 ## Starting point
 About 98% of my chat tokens (estimated, 1,552 conversations) and 97% of my Claude Code tokens (exact, 10 sessions) went to Claude re-reading earlier context, not to new questions and answers. Chats with 51+ turns were 8% of chats but 90% of tokens. In the test set, every call also re-read ~34k tokens of Claude Code's own instructions and tool definitions, and "summarize at the end" turns triggered extra calls that each re-read the whole context.

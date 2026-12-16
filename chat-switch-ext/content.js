@@ -47,6 +47,33 @@ function chatIdFromPath() {
   return m ? m[1] : null;
 }
 
+// --- 話の区切りを見分ける ---------------------------------------------------
+// 往復数に達したあと、最後の自分のメッセージが区切りに見えるときに案内を出す。
+// 決まった言葉と言葉の重なりで見るだけ（追加の通信はしない）。
+function messageText(m) {
+  return [m.text || "", ...(m.content || []).map((c) => c.text || "")].join(" ");
+}
+const THANKS = /(ありがと|助かっ|助かり|完璧|できた(?!ら)|できました|解決|了解|りょうかい|オッケー|最高|ばっちり|いい感じ|thanks|thank you|thx|done|perfect|got it|works)/i;
+const NOT_DONE = /(エラー|でも|けど|けれど|ない|ません|[?？]|error|but|still)/i;
+const NEXT_TOPIC = /(次は|次に|つぎは|別の話|別件|話(は|が)?変わ|ところで|それとは別|話題を変え|new topic|another question|by the way|btw)/i;
+
+function breakReason(humans) {
+  const [latest, ...before] = humans || [];
+  if (!latest) return null;
+  const t = latest.normalize("NFKC").trim();
+  if (t.length <= 40 && THANKS.test(t) && !NOT_DONE.test(t)) return "thanks";
+  if (NEXT_TOPIC.test(t.slice(0, 60))) return "next_topic";
+  // 直前3つの自分のメッセージと、言葉がほとんど重ならない（話題が変わった）
+  const mine = words(t);
+  if (mine.size >= 12 && before.length >= 2) { // 12語以上・重なり5%未満：過去250本で自分のメッセージの約7%に当たる
+    const seen = new Set(before.flatMap((b) => [...words(b)]));
+    let shared = 0;
+    for (const w of mine) if (seen.has(w)) shared++;
+    if (shared / mine.size < 0.05) return "new_topic";
+  }
+  return null;
+}
+
 // --- 往復数を数える ---------------------------------------------------------
 async function readConversation(id) {
   const org = (document.cookie.match(/lastActiveOrg=([^;]+)/) || [])[1];
@@ -63,13 +90,17 @@ async function readConversation(id) {
         let cur = byId.get(j.current_leaf_message_uuid);
         const lastAt = Date.parse(cur?.created_at || "") || 0;
         const seen = new Set();
+        const humans = []; // 自分のメッセージ（新しい順に4つまで）。区切りの判定だけに使い、保存しない
         while (cur && !seen.has(cur.uuid)) {
           seen.add(cur.uuid);
-          if (cur.sender === "human") turns++;
+          if (cur.sender === "human") {
+            turns++;
+            if (humans.length < 4) humans.push(messageText(cur));
+          }
           cur = byId.get(cur.parent_message_uuid);
         }
         if (!byId.size) turns = 0;
-        return { turns, title: j.name || "", projectId: j.project_uuid || null, lastAt, source: "api" };
+        return { turns, title: j.name || "", projectId: j.project_uuid || null, lastAt, humans, source: "api" };
       }
     } catch (e) { /* 下の方法へ */ }
   }
@@ -116,12 +147,15 @@ function closeOffer() {
   offer = null;
 }
 
-async function showOffer(id, info, chat) {
+async function showOffer(id, info, chat, reason) {
   // 同じ案内がもう出ていれば、そのままにする
   if (offer?.id === id && offer.info.turns === info.turns && document.getElementById("cs-offer")) return;
   const isNew = offer?.id !== id;
   offer = { id, info, chat };
-  banner("cs-offer", `${info.turns}往復になりました。話の区切りがよければ、新しいチャットへ移れます`, [
+  const text = reason === "fallback"
+    ? `${info.turns}往復になりました。話の区切りがよければ、新しいチャットへ移れます`
+    : `${info.turns}往復です。ちょうど話の区切りのようなので、新しいチャットへ移れます`;
+  banner("cs-offer", text, [
     ["区切りがいいので移る", () => switchNow(id, info, chat)],
     ["もう少し続ける", async () => {
       offer = null;
@@ -129,7 +163,7 @@ async function showOffer(id, info, chat) {
       await logEvent("cancel", { chatId: id, turns: info.turns });
     }],
   ]);
-  if (isNew) await logEvent("offer", { chatId: id, turns: info.turns });
+  if (isNew) await logEvent("offer", { chatId: id, turns: info.turns, reason });
 }
 
 async function switchNow(id, info, chat) {
@@ -366,13 +400,16 @@ async function check(id, replyEnded) {
 
   await maybeSuggestProject(id, chat, info);
 
-  // 「もう少し続ける」の後や、移った後に戻って続けたときは、そこからREASK_AFTER往復で再度たずねる
+  // THRESHOLD往復からは、話の区切りに見えたときに案内を出す。区切りがなくても、さらにREASK_AFTER往復で必ず出す。
+  // 「もう少し続ける」の後や、移った後に戻って続けたときは、2往復目から区切りを待ち、REASK_AFTER往復で必ず出す。
   const last = Math.max(chat.cancelledAtTurns || 0, chat.switchedAt ? chat.turnsAtSwitch || 0 : 0);
-  const limit = last ? last + REASK_AFTER : THRESHOLD;
-  await updateChat(id, { nextOfferAt: limit });
+  const start = last ? last + 2 : THRESHOLD;
+  const hard = last ? last + REASK_AFTER : THRESHOLD + REASK_AFTER;
+  await updateChat(id, { nextOfferAt: start, nextOfferHard: hard });
+  const reason = info.turns >= hard ? "fallback" : info.turns >= start ? breakReason(info.humans) : null;
   // 古い長い会話を開いただけでは出さない。このタブで進んだか、24時間以内に進んだチャットだけ。
-  if (active.has(id) && info.turns >= limit && chatIdFromPath() === id && !document.querySelector(sel.streaming)) {
-    await showOffer(id, info, chat);
+  if (reason && active.has(id) && chatIdFromPath() === id && !document.querySelector(sel.streaming)) {
+    await showOffer(id, info, chat, reason);
   }
 }
 

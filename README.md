@@ -21,6 +21,12 @@ Details: [notes/baseline-findings.md](notes/baseline-findings.md).
 - **Evaluation:** fixed scripted tasks, a 5-item rubric, and a short control task so the system can't win by only helping long tasks.
 - **Workflow design:** handoff memos instead of pasting whole conversations, matching each request to the setup it needs.
 
+### Sources
+- **MBA 290T course materials:** the four ideas above.
+- **Claude Code documentation:** the features the system is built on: print mode (`claude -p --output-format json`), `--tools`, `--allowedTools`, `--strict-mcp-config`, `--append-system-prompt`, `--settings`, `--model`, `--session-id` and `--resume`; `CLAUDE.md` files, hooks (`daily-use/long-session-nudge.js`, `daily-use/precompact-keep.js`) and skills (`daily-use/skills/`).
+- **Chrome extension documentation:** Manifest V3 content scripts, used in `chat-switch-ext/`.
+- **My own usage data:** claude.ai data exports and local Claude Code logs (see "Where the data comes from" in [notes/delivery-note.md](notes/delivery-note.md)).
+
 ## What is new here
 `system/v1.js` applies three rules to any request:
 1. **Route tools per request** — web tools only when the request asks for research; otherwise no tools and no MCP servers.
